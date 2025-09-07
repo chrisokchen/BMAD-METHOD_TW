@@ -1,0 +1,89 @@
+# <!-- Powered by BMAD™ Core -->
+---
+template:
+  id: world-guide-tmpl
+  name: 世界指南
+  version: 1.0
+  description: 用於地理、文化、魔法系統和歷史的結構化文件
+  output:
+    format: markdown
+    filename: "{{world_name}}-world-guide.md"
+
+workflow:
+  elicitation: true
+  allow_skip: false
+
+sections:
+  - id: overview
+    title: 世界總覽
+    instruction: |
+      建立全面的世界總覽，包括：
+      - 世界名稱和類型 (奇幻、科幻等)
+      - 整體基調和氛圍
+      - 科技/魔法等級
+      - 等效的時代
+
+  - id: geography
+    title: 地理
+    instruction: |
+      定義實體世界：
+      - 大陸和地區
+      - 主要地標和自然特徵
+      - 氣候帶
+      - 重要城市/聚落
+    elicit: true
+
+  - id: cultures
+    title: 文化與派系
+    instruction: |
+      詳細說明文化和派系：
+      - 名稱和說明
+      - 核心價值觀和信仰
+      - 領導結構
+      - 與其他團體的關係
+      - 衝突和緊張局勢
+    repeatable: true
+    elicit: true
+
+  - id: magic_technology
+    title: 魔法/科技系統
+    instruction: |
+      定義世界的特殊系統：
+      - 力量/科技的來源
+      - 運作方式
+      - 誰可以使用它
+      - 限制和代價
+      - 對社會的影響
+    elicit: true
+
+  - id: history
+    title: 歷史時間軸
+    instruction: |
+      建立關鍵歷史事件：
+      - 創始事件
+      - 重大戰爭/衝突
+      - 黃金時代
+      - 災難/大災變
+      - 近代史
+    elicit: true
+
+  - id: economics
+    title: 經濟與貿易
+    instruction: |
+      定義經濟體系：
+      - 貨幣和貿易
+      - 主要資源
+      - 貿易路線
+      - 經濟差距
+    elicit: true
+
+  - id: religion
+    title: 宗教與神話
+    instruction: |
+      詳細說明信仰體系：
+      - 神祇/更高力量
+      - 創世神話
+      - 宗教習俗
+      - 聖地
+      - 宗教衝突
+    elicit: true

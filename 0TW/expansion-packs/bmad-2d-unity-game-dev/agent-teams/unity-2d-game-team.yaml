@@ -1,0 +1,15 @@
+# <!-- Powered by BMAD™ Core -->
+bundle:
+  name: Unity 2D Game Team
+  icon: 🎮
+  description: 專精於使用 Unity 和 C# 開發 2D 遊戲的遊戲開發團隊。
+agents:
+  - analyst
+  - bmad-orchestrator
+  - game-designer
+  - game-architect
+  - game-developer
+  - game-sm
+workflows:
+  - unity-game-dev-greenfield.md
+  - unity-game-prototype.md

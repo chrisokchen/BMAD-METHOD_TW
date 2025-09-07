@@ -1,0 +1,175 @@
+workflow:
+  id: unity-game-prototype
+  name: 遊戲原型開發 (Unity)
+  description: 用於快速遊戲原型製作和概念驗證的快速工作流程。針對使用 Unity 和 C# 的遊戲開發活動、概念驗證開發和遊戲機制的快速迭代進行了最佳化。
+  type: prototype
+  project_types:
+    - game-jam
+    - proof-of-concept
+    - mechanic-test
+    - technical-demo
+    - learning-project
+    - rapid-iteration
+  prototype_sequence:
+    - step: concept_definition
+      agent: game-designer
+      duration: 15-30 minutes
+      creates: concept-summary.md
+      notes: 快速定義核心遊戲概念、主要機制和目標體驗。專注於讓這款遊戲獨特而有趣。
+    - step: rapid_design
+      agent: game-designer
+      duration: 30-60 minutes
+      creates: prototype-spec.md
+      requires: concept-summary.md
+      optional_steps:
+        - quick_brainstorming
+        - reference_research
+      notes: 建立最小但完整的設計規格。專注於核心機制、基本控制和成功/失敗條件。
+    - step: technical_planning
+      agent: game-developer
+      duration: 15-30 minutes
+      creates: prototype-architecture.md
+      requires: prototype-spec.md
+      notes: 定義最小的技術實作計畫。識別所需的核心 Unity 系統和效能限制。
+    - step: implementation_stories
+      agent: game-sm
+      duration: 30-45 minutes
+      creates: prototype-stories/
+      requires: prototype-spec.md, prototype-architecture.md
+      notes: 為核心原型功能建立 3-5 個專注的實作故事。每個故事都應可在 2-4 小時內完成。
+    - step: iterative_development
+      agent: game-developer
+      duration: varies
+      implements: prototype-stories/
+      notes: 按優先順序實作故事。在 Unity 編輯器中頻繁測試，並根據有趣的感覺調整設計。記錄發現。
+  workflow_end:
+    action: prototype_evaluation
+    notes: "原型完成。評估核心機制、收集回饋並決定後續步驟：迭代、擴展或封存。"
+  game_jam_sequence:
+    - step: jam_concept
+      agent: game-designer
+      duration: 10-15 minutes
+      creates: jam-concept.md
+      notes: 根據遊戲開發活動主題定義遊戲概念。一句話的核心機制、基本控制、獲勝條件。
+    - step: jam_implementation
+      agent: game-developer
+      duration: varies (jam timeline)
+      creates: working-prototype
+      requires: jam-concept.md
+      notes: 直接在 Unity 中實作核心機制。沒有正式的故事 - 快速迭代有趣的內容。記錄主要決策。
+  jam_workflow_end:
+    action: jam_submission
+    notes: 提交至遊戲開發活動。擷取經驗教訓，如果概念顯示出潛力，則考慮在活動後進行開發。
+  flow_diagram: |
+    ```mermaid
+    graph TD
+        A[開始：原型專案] --> B{開發背景？}
+        B -->|標準原型| C[遊戲設計師：concept-summary.md]
+        B -->|遊戲開發活動| D[遊戲設計師：jam-concept.md]
+
+        C --> E[遊戲設計師：prototype-spec.md]
+        E --> F[遊戲開發人員：prototype-architecture.md]
+        F --> G[遊戲 sm：建立原型故事]
+        G --> H[遊戲開發人員：迭代實作]
+        H --> I[原型評估]
+
+        D --> J[遊戲開發人員：直接實作]
+        J --> K[遊戲開發活動提交]
+
+        E -.-> E1[可選：快速腦力激盪]
+        E -.-> E2[可選：參考研究]
+
+        style I fill:#90EE90
+        style K fill:#90EE90
+        style C fill:#FFE4B5
+        style E fill:#FFE4B5
+        style F fill:#FFE4B5
+        style G fill:#FFE4B5
+        style H fill:#FFE4B5
+        style D fill:#FFB6C1
+        style J fill:#FFB6C1
+    ```
+  decision_guidance:
+    use_prototype_sequence_when:
+      - 學習新的遊戲開發概念
+      - 測試特定的遊戲機制
+      - 建立作品集
+      - 有 1-7 天的開發時間
+      - 需要結構化但快速的開發
+      - 希望在全面開發前驗證遊戲概念
+    use_game_jam_sequence_when:
+      - 參加時間受限的遊戲開發活動
+      - 總開發時間為 24-72 小時
+      - 希望嘗試狂野或不尋常的概念
+      - 透過快速迭代學習
+      - 建立人脈/作品集
+  prototype_best_practices:
+    scope_management:
+      - 從絕對最小可行遊戲玩法開始
+      - 一個實作良好的核心機制勝過許多實作不佳的機制
+      - 專注於「遊戲感覺」而非功能
+      - 為了趕上時程而無情地削減功能
+    rapid_iteration:
+      - 在 Unity 編輯器中每 1-2 小時的開發就測試一次遊戲
+      - 在開發過程中經常問「這好玩嗎？」
+      - 如果機制感覺不對，願意調整
+      - 記錄哪些有效，哪些無效
+    technical_efficiency:
+      - 使用簡單的圖形 (幾何形狀、基本精靈)
+      - 大量利用 Unity 的內建元件
+      - 在原型中避免複雜的自訂系統
+      - 優先考慮功能而非完善
+  prototype_evaluation_criteria:
+    core_mechanic_validation:
+      - 主要機制是否能在 30 秒以上吸引人？
+      - 玩家是否能在沒有解釋的情況下理解機制？
+      - 機制是否有足夠的深度以供擴展遊戲？
+      - 是否有自然的難度進展機會？
+    technical_feasibility:
+      - 原型是否能以可接受的影格率執行？
+      - 是否有明顯的技術障礙會阻礙擴展？
+      - 程式碼庫是否足夠乾淨以供進一步開發？
+      - 效能目標對於完整遊戲是否切合實際？
+    player_experience:
+      - 測試人員是否會自願參與遊戲？
+      - 遊戲在玩家中創造了什麼樣的情感？
+      - 玩家是否會要求「再試一次」？
+      - 玩家希望看到新增或變更什麼？
+  post_prototype_options:
+    iterate_and_improve:
+      action: continue_prototyping
+      when: 核心機制顯示出潛力但需要完善
+      next_steps: 建立專注於已識別改進的新原型迭代
+    expand_to_full_game:
+      action: transition_to_full_development
+      when: 原型驗證了強大的遊戲概念
+      next_steps: 使用 game-dev-greenfield 工作流程建立完整的遊戲設計和架構
+    pivot_concept:
+      action: new_prototype_direction
+      when: 目前的機制無效但洞察力建議了新的方向
+      next_steps: 將學習應用於新的原型概念
+    archive_and_learn:
+      action: document_learnings
+      when: 原型無效但提供了寶貴的見解
+      next_steps: 記錄經驗教訓並轉向新的原型概念
+  time_boxing_guidance:
+    concept_phase: 最多 30 分鐘 - 如果您無法簡單地解釋遊戲，請簡化它
+    design_phase: 最多 1 小時 - 專注於核心機制
+    planning_phase: 最多 30 分鐘 - 識別可玩原型的關鍵路徑
+    implementation_phase: 有時間限制的迭代 - 每 2-4 小時的工作就測試一次
+  success_metrics:
+    development_velocity:
+      - 開發第一天即可玩原型
+      - 4-6 小時的編碼即可展示核心機制
+      - 在 2-4 小時的區塊內完成主要迭代週期
+    learning_objectives:
+      - 清楚了解是什麼讓機制有趣 (或不有趣)
+      - 全面開發的技術可行性評估
+      - 玩家反應和參與度驗證
+      - 未來開發的設計見解
+  handoff_prompts:
+    concept_to_design: 遊戲概念已定義。建立專注於核心機制和玩家體驗的最小設計規格。
+    design_to_technical: 設計規格已準備就緒。建立快速原型製作的技術實作計畫。
+    technical_to_stories: 技術計畫已完成。為原型開發建立專注的實作故事。
+    stories_to_implementation: 故事已準備就緒。開始迭代實作，並進行頻繁的遊戲測試和設計驗證。
+    prototype_to_evaluation: 原型可玩。評估核心機制、收集回饋並決定後續開發步驟。

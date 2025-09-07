@@ -1,0 +1,241 @@
+# <!-- 由 BMAD™ Core 提供支援 -->
+workflow:
+  id: greenfield-fullstack
+  name: 綠地全端應用程式開發
+  description: >-
+    用於從概念到開發建置全端應用程式的代理程式工作流程。
+    支援複雜專案的綜合規劃和簡單專案的快速原型製作。
+  type: greenfield
+  project_types:
+    - web-app
+    - saas
+    - enterprise-app
+    - prototype
+    - mvp
+
+  sequence:
+    - agent: analyst
+      creates: project-brief.md
+      optional_steps:
+        - brainstorming_session
+        - market_research_prompt
+      notes: "可以先進行腦力激盪，然後在建立專案簡報前進行可選的深度研究。儲存輸出：將最終的 project-brief.md 複製到專案的 docs/ 資料夾。"
+
+    - agent: pm
+      creates: prd.md
+      requires: project-brief.md
+      notes: "從專案簡報使用 prd-tmpl 建立 PRD。儲存輸出：將最終的 prd.md 複製到專案的 docs/ 資料夾。"
+
+    - agent: ux-expert
+      creates: front-end-spec.md
+      requires: prd.md
+      optional_steps:
+        - user_research_prompt
+      notes: "使用 front-end-spec-tmpl 建立 UI/UX 規格。儲存輸出：將最終的 front-end-spec.md 複製到專案的 docs/ 資料夾。"
+
+    - agent: ux-expert
+      creates: v0_prompt (optional)
+      requires: front-end-spec.md
+      condition: user_wants_ai_generation
+      notes: "可選但建議：為 v0、Lovable 等工具產生 AI UI 提示。使用 generate-ai-frontend-prompt 任務。使用者接著可以在外部工具中產生 UI 並下載專案結構。"
+
+    - agent: architect
+      creates: fullstack-architecture.md
+      requires:
+        - prd.md
+        - front-end-spec.md
+      optional_steps:
+        - technical_research_prompt
+        - review_generated_ui_structure
+      notes: "使用 fullstack-architecture-tmpl 建立綜合架構。如果使用者使用 v0/Lovable 產生 UI，可以將專案結構納入架構中。可能會建議變更 PRD 故事或新增故事。儲存輸出：將最終的 fullstack-architecture.md 複製到專案的 docs/ 資料夾。"
+
+    - agent: pm
+      updates: prd.md (if needed)
+      requires: fullstack-architecture.md
+      condition: architecture_suggests_prd_changes
+      notes: "如果架構師建議變更故事，請更新 PRD 並將完整的未經修改的 prd.md 重新匯出至 docs/ 資料夾。"
+
+    - agent: po
+      validates: all_artifacts
+      uses: po-master-checklist
+      notes: "驗證所有文件的一致性和完整性。可能需要更新任何文件。"
+
+    - agent: various
+      updates: any_flagged_documents
+      condition: po_checklist_issues
+      notes: "如果 PO 發現問題，請返回相關的代理程式進行修正並重新匯出更新後的文件至 docs/ 資料夾。"
+
+    - step: project_setup_guidance
+      action: guide_project_structure
+      condition: user_has_generated_ui
+      notes: "如果使用者使用 v0/Lovable 產生 UI：對於 polyrepo 設定，將下載的專案放置在與後端儲存庫並列的獨立前端儲存庫中。對於 monorepo，放置在 apps/web 或 packages/frontend 目錄中。檢閱架構文件以取得具體指引。"
+
+    - step: development_order_guidance
+      action: guide_development_sequence
+      notes: "根據 PRD 故事：如果故事偏重前端，請先從前端專案/目錄開始。如果偏重後端或 API 優先，請從後端開始。對於緊密耦合的功能，請遵循 monorepo 設定中的故事順序。參考分片的 PRD 史詩以取得開發順序。"
+
+    - agent: po
+      action: shard_documents
+      creates: sharded_docs
+      requires: all_artifacts_in_project
+      notes: |
+        為 IDE 開發分片文件：
+        - 選項 A：使用 PO 代理程式分片：@po 然後要求分片 docs/prd.md
+        - 選項 B：手動：將 shard-doc 任務 + docs/prd.md 拖曳至聊天室
+        - 建立 docs/prd/ 和 docs/architecture/ 資料夾，其中包含分片的內容
+
+    - agent: sm
+      action: create_story
+      creates: story.md
+      requires: sharded_docs
+      repeats: for_each_epic
+      notes: |
+        故事建立週期：
+        - SM 代理程式 (新聊天)：@sm → *create
+        - 從分片的文件建立下一個故事
+        - 故事以「草稿」狀態開始
+
+    - agent: analyst/pm
+      action: review_draft_story
+      updates: story.md
+      requires: story.md
+      optional: true
+      condition: user_wants_story_review
+      notes: |
+        可選：檢閱並核准草稿故事
+        - 注意：story-review 任務即將推出
+        - 檢閱故事的完整性和一致性
+        - 更新故事狀態：草稿 → 已核准
+
+    - agent: dev
+      action: implement_story
+      creates: implementation_files
+      requires: story.md
+      notes: |
+        開發代理程式 (新聊天)：@dev
+        - 實作已核准的故事
+        - 使用所有變更更新檔案清單
+        - 完成後將故事標示為「審查中」
+
+    - agent: qa
+      action: review_implementation
+      updates: implementation_files
+      requires: implementation_files
+      optional: true
+      notes: |
+        可選：QA 代理程式 (新聊天)：@qa → review-story
+        - 資深開發人員審查，具備重構能力
+        - 直接修正小型問題
+        - 為剩餘項目留下檢查清單
+        - 更新故事狀態 (審查中 → 完成或維持審查中)
+
+    - agent: dev
+      action: address_qa_feedback
+      updates: implementation_files
+      condition: qa_left_unchecked_items
+      notes: |
+        如果 QA 留下未勾選的項目：
+        - 開發代理程式 (新聊天)：處理剩餘項目
+        - 返回 QA 進行最終核准
+
+    - step: repeat_development_cycle
+      action: continue_for_all_stories
+      notes: |
+        為所有史詩故事重複故事週期 (SM → 開發 → QA)
+        繼續直到 PRD 中的所有故事都完成
+
+    - agent: po
+      action: epic_retrospective
+      creates: epic-retrospective.md
+      condition: epic_complete
+      optional: true
+      notes: |
+        可選：史詩完成後
+        - 注意：epic-retrospective 任務即將推出
+        - 驗證史詩是否已正確完成
+        - 記錄學習和改善
+
+    - step: workflow_end
+      action: project_complete
+      notes: |
+        所有故事都已實作和審查！
+        專案開發階段完成。
+
+        參考：{root}/data/bmad-kb.md#IDE Development Workflow
+
+  flow_diagram: |
+    ```mermaid
+    graph TD
+        A[開始：綠地專案] --> B[分析師：project-brief.md]
+        B --> C[產品經理：prd.md]
+        C --> D[ux-expert：front-end-spec.md]
+        D --> D2{產生 v0 提示？}
+        D2 -->|是| D3[ux-expert：建立 v0 提示]
+        D2 -->|否| E[架構師：fullstack-architecture.md]
+        D3 --> D4[使用者：在 v0/Lovable 中產生 UI]
+        D4 --> E
+        E --> F{架構師建議 PRD 變更？}
+        F -->|是| G[產品經理：更新 prd.md]
+        F -->|否| H[產品負責人：驗證所有產出物]
+        G --> H
+        H --> I{產品負責人發現問題？}
+        I -->|是| J[返回相關代理程式進行修正]
+        I -->|否| K[產品負責人：分片文件]
+        J --> H
+        
+        K --> L[sm：建立故事]
+        L --> M{審查草稿故事？}
+        M -->|是| N[分析師/產品經理：審查並核准故事]
+        M -->|否| O[開發：實作故事]
+        N --> O
+        O --> P{QA 審查？}
+        P -->|是| Q[qa：審查實作]
+        P -->|否| R{更多故事？}
+        Q --> S{QA 發現問題？}
+        S -->|是| T[開發：處理 QA 回饋]
+        S -->|否| R
+        T --> Q
+        R -->|是| L
+        R -->|否| U{史詩回顧？}
+        U -->|是| V[產品負責人：史詩回顧]
+        U -->|否| W[專案完成]
+        V --> W
+
+        B -.-> B1[可選：腦力激盪]
+        B -.-> B2[可選：市場研究]
+        D -.-> D1[可選：使用者研究]
+        E -.-> E1[可選：技術研究]
+
+        style W fill:#90EE90
+        style K fill:#ADD8E6
+        style L fill:#ADD8E6
+        style O fill:#ADD8E6
+        style D3 fill:#E6E6FA
+        style D4 fill:#E6E6FA
+        style B fill:#FFE4B5
+        style C fill:#FFE4B5
+        style D fill:#FFE4B5
+        style E fill:#FFE4B5
+        style N fill:#F0E68C
+        style Q fill:#F0E68C
+        style V fill:#F0E68C
+    ```
+
+  decision_guidance:
+    when_to_use:
+      - 建置生產就緒的應用程式
+      - 將涉及多個團隊成員
+      - 複雜的功能需求
+      - 需要綜合的文件和測試
+      - 預期長期維護
+      - 企業或面向客戶的應用程式
+
+  handoff_prompts:
+    analyst_to_pm: "專案簡報已完成。請將其儲存為專案中的 docs/project-brief.md，然後建立 PRD。"
+    pm_to_ux: "PRD 已準備就緒。請將其儲存為專案中的 docs/prd.md，然後建立 UI/UX 規格。"
+    ux_to_architect: "UI/UX 規格已完成。請將其儲存為專案中的 docs/front-end-spec.md，然後建立全端架構。"
+    architect_review: "架構已完成。請將其儲存為 docs/fullstack-architecture.md。您是否建議對 PRD 故事進行任何變更或需要新增新故事？"
+    architect_to_pm: "請使用建議的故事變更更新 PRD，然後將完整的未經修改的 prd.md 重新匯出至 docs/。"
+    updated_to_po: "所有文件都已準備就緒，位於 docs/ 資料夾中。請驗證所有產出物的一致性。"
+    po_issues: "PO 在 [文件] 中發現問題。請返回 [代理程式] 進行修正並重新儲存更新後的文件。"
+    complete: "所有規劃產出物皆已驗證並儲存在 docs/ 資料夾中。移至 IDE 環境以開始開發。"

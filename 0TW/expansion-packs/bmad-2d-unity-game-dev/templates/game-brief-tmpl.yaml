@@ -1,0 +1,356 @@
+template:
+  id: game-brief-template-v3
+  name: 遊戲簡報
+  version: 3.0
+  output:
+    format: markdown
+    filename: docs/game-brief.md
+    title: "{{game_title}} 遊戲簡報"
+
+workflow:
+  mode: interactive
+
+sections:
+  - id: initial-setup
+    instruction: |
+      此範本會建立一份綜合的遊戲簡報，作為所有後續遊戲開發工作的基礎。簡報應擷取建立詳細遊戲設計文件所需的必要願景、範圍和需求。
+
+      此簡報通常在構思過程的早期建立，通常在腦力激盪會議之後，以在進入詳細設計之前具體化遊戲概念。
+
+  - id: game-vision
+    title: 遊戲願景
+    instruction: 建立遊戲的核心願景和識別。呈現每個子部分並在繼續之前收集使用者回饋。
+    sections:
+      - id: core-concept
+        title: 核心概念
+        instruction: 2-3 句清楚地擷取遊戲是什麼以及為何它會吸引玩家
+      - id: elevator-pitch
+        title: 電梯簡報
+        instruction: 一句令人難忘的話，擷取遊戲的精髓
+        template: |
+          **"{{game_description_in_one_sentence}}"**
+      - id: vision-statement
+        title: 願景聲明
+        instruction: 關於遊戲將為玩家實現什麼以及為何重要的鼓舞人心的聲明
+
+  - id: target-market
+    title: 目標市場
+    instruction: 定義受眾和市場背景。在呈現此部分後應用 `tasks#advanced-elicitation`。
+    sections:
+      - id: primary-audience
+        title: 主要受眾
+        template: |
+          **人口統計：** {{age_range}}, {{platform_preference}}, {{gaming_experience}}
+          **心理統計：** {{interests}}, {{motivations}}, {{play_patterns}}
+          **遊戲偏好：** {{preferred_genres}}, {{session_length}}, {{difficulty_preference}}
+      - id: secondary-audiences
+        title: 次要受眾
+        template: |
+          **受眾 2：** {{description}}
+          **受眾 3：** {{description}}
+      - id: market-context
+        title: 市場背景
+        template: |
+          **類型：** {{primary_genre}} / {{secondary_genre}}
+          **平台策略：** {{platform_focus}}
+          **競爭定位：** {{differentiation_statement}}
+
+  - id: game-fundamentals
+    title: 遊戲基礎
+    instruction: 定義核心遊戲元素。每個子部分都應足夠具體，以指導詳細的設計工作。
+    sections:
+      - id: core-gameplay-pillars
+        title: 核心遊戲支柱
+        instruction: 3-5 個指導所有設計決策的基本原則
+        type: numbered-list
+        template: |
+          **{{pillar_name}}** - {{description_and_rationale}}
+      - id: primary-mechanics
+        title: 主要機制
+        instruction: 列出定義玩家體驗的 3-5 個最重要的遊戲機制
+        repeatable: true
+        template: |
+          **核心機制：{{mechanic_name}}**
+
+          - **說明：** {{how_it_works}}
+          - **玩家價值：** {{why_its_fun}}
+          - **實作範圍：** {{complexity_estimate}}
+      - id: player-experience-goals
+        title: 玩家體驗目標
+        instruction: 定義遊戲應為玩家創造的情感和體驗
+        template: |
+          **主要體驗：** {{main_emotional_goal}}
+          **次要體驗：** {{supporting_emotional_goals}}
+          **參與模式：** {{how_player_engagement_evolves}}
+
+  - id: scope-constraints
+    title: 範圍與限制
+    instruction: 定義將塑造開發的邊界和限制。應用 `tasks#advanced-elicitation` 以釐清任何限制。
+    sections:
+      - id: project-scope
+        title: 專案範圍
+        template: |
+          **遊戲長度：** {{estimated_content_hours}}
+          **內容數量：** {{levels_areas_content_amount}}
+          **功能複雜性：** {{simple|moderate|complex}}
+          **範圍比較：** "類似於 {{reference_game}} 但有 {{key_differences}}"
+      - id: technical-constraints
+        title: 技術限制
+        template: |
+          **平台需求：**
+
+          - 主要：{{platform_1}} - {{requirements}}
+          - 次要：{{platform_2}} - {{requirements}}
+
+          **技術規格：**
+
+          - 引擎：Unity & C#
+          - 效能目標：{{fps_target}} FPS on {{target_device}}
+          - 記憶體預算：<{{memory_limit}}MB
+          - 載入時間目標：<{{load_time_seconds}}s
+      - id: resource-constraints
+        title: 資源限制
+        template: |
+          **團隊規模：** {{team_composition}}
+          **時間表：** {{development_duration}}
+          **預算考量：** {{budget_constraints_or_targets}}
+          **資產需求：** {{art_audio_content_needs}}
+      - id: business-constraints
+        title: 業務限制
+        condition: has_business_goals
+        template: |
+          **貨幣化模型：** {{free|premium|freemium|subscription}}
+          **營收目標：** {{revenue_targets_if_applicable}}
+          **平台需求：** {{store_certification_needs}}
+          **上市時間表：** {{target_launch_window}}
+
+  - id: reference-framework
+    title: 參考框架
+    instruction: 透過參考和競爭分析提供背景
+    sections:
+      - id: inspiration-games
+        title: 靈感遊戲
+        sections:
+          - id: primary-references
+            title: 主要參考
+            type: numbered-list
+            repeatable: true
+            template: |
+              **{{reference_game}}** - {{what_we_learn_from_it}}
+      - id: competitive-analysis
+        title: 競爭分析
+        template: |
+          **直接競爭對手：**
+
+          - {{competitor_1}}: {{strengths_and_weaknesses}}
+          - {{competitor_2}}: {{strengths_and_weaknesses}}
+
+          **差異化策略：**
+          {{how_we_differ_and_why_thats_valuable}}
+      - id: market-opportunity
+        title: 市場機會
+        template: |
+          **市場缺口：** {{underserved_need_or_opportunity}}
+          **時機因素：** {{why_now_is_the_right_time}}
+          **成功指標：** {{how_well_measure_success}}
+
+  - id: content-framework
+    title: 內容框架
+    instruction: 概述內容結構和進度，無需完整的設計細節
+    sections:
+      - id: game-structure
+        title: 遊戲結構
+        template: |
+          **整體流程：** {{linear|hub_world|open_world|procedural}}
+          **進度模型：** {{how_players_advance}}
+          **遊戲階段結構：** {{typical_play_session_flow}}
+      - id: content-categories
+        title: 內容類別
+        template: |
+          **核心內容：**
+
+          - {{content_type_1}}: {{quantity_and_description}}
+          - {{content_type_2}}: {{quantity_and_description}}
+
+          **可選內容：**
+
+          - {{optional_content_type}}: {{quantity_and_description}}
+
+          **重玩元素：**
+
+          - {{replayability_features}}
+      - id: difficulty-accessibility
+        title: 難度與無障礙性
+        template: |
+          **難度方法：** {{how_challenge_is_structured}}
+          **無障礙功能：** {{planned_accessibility_support}}
+          **技能需求：** {{what_skills_players_need}}
+
+  - id: art-audio-direction
+    title: 美術與音訊方向
+    instruction: 建立將指導資產創作的美學願景
+    sections:
+      - id: visual-style
+        title: 視覺風格
+        template: |
+          **美術方向：** {{style_description}}
+          **參考資料：** {{visual_inspiration_sources}}
+          **技術方法：** {{2d_style_pixel_vector_etc}}
+          **色彩策略：** {{color_palette_mood}}
+      - id: audio-direction
+        title: 音訊方向
+        template: |
+          **音樂風格：** {{genre_and_mood}}
+          **音效設計：** {{audio_personality}}
+          **實作需求：** {{technical_audio_requirements}}
+      - id: ui-ux-approach
+        title: UI/UX 方法
+        template: |
+          **介面風格：** {{ui_aesthetic}}
+          **使用者體驗目標：** {{ux_priorities}}
+          **平台適應：** {{cross_platform_considerations}}
+
+  - id: risk-assessment
+    title: 風險評估
+    instruction: 識別潛在挑戰和緩解策略
+    sections:
+      - id: technical-risks
+        title: 技術風險
+        type: table
+        template: |
+          | 風險 | 機率 | 影響 | 緩解策略 |
+          | ---- | ----------- | ------ | ------------------- |
+          | {{technical_risk}} | {{high|med|low}} | {{high|med|low}} | {{mitigation_approach}} |
+      - id: design-risks
+        title: 設計風險
+        type: table
+        template: |
+          | 風險 | 機率 | 影響 | 緩解策略 |
+          | ---- | ----------- | ------ | ------------------- |
+          | {{design_risk}} | {{high|med|low}} | {{high|med|low}} | {{mitigation_approach}} |
+      - id: market-risks
+        title: 市場風險
+        type: table
+        template: |
+          | 風險 | 機率 | 影響 | 緩解策略 |
+          | ---- | ----------- | ------ | ------------------- |
+          | {{market_risk}} | {{high|med|low}} | {{high|med|low}} | {{mitigation_approach}} |
+
+  - id: success-criteria
+    title: 成功標準
+    instruction: 定義專案的可衡量目標
+    sections:
+      - id: player-experience-metrics
+        title: 玩家體驗指標
+        template: |
+          **參與目標：**
+
+          - 教學完成率：>{{percentage}}%
+          - 平均遊戲時間：{{duration}} 分鐘
+          - 玩家留存率：D1 {{d1}}%, D7 {{d7}}%, D30 {{d30}}%
+
+          **品質基準：**
+
+          - 玩家滿意度：>{{rating}}/10
+          - 完成率：>{{percentage}}%
+          - 技術效能：{{fps_target}} FPS 一致
+      - id: development-metrics
+        title: 開發指標
+        template: |
+          **技術目標：**
+
+          - 上市時無嚴重錯誤
+          - 在所有平台上達到效能目標
+          - 載入時間低於 {{seconds}}s
+
+          **流程目標：**
+
+          - 遵守開發時程
+          - 完成功能範圍
+          - 品質保證標準
+      - id: business-metrics
+        title: 業務指標
+        condition: has_business_goals
+        template: |
+          **商業目標：**
+
+          - 第一個 {{time_period}} 內營收 {{revenue_target}}
+          - 第一個 {{time_period}} 內 {{user_acquisition_target}} 名玩家
+          - {{retention_target}} 每月活躍使用者
+
+  - id: next-steps
+    title: 後續步驟
+    instruction: 定義簡報完成後的立即行動
+    sections:
+      - id: immediate-actions
+        title: 立即行動
+        type: numbered-list
+        template: |
+          **{{action_item}}** - {{details_and_timeline}}
+      - id: development-roadmap
+        title: 開發藍圖
+        sections:
+          - id: phase-1-preproduction
+            title: "階段 1：前期製作 ({{duration}})"
+            type: bullet-list
+            template: |
+              - 詳細的遊戲設計文件建立
+              - 技術架構規劃
+              - 美術風格探索和管線設定
+          - id: phase-2-prototype
+            title: "階段 2：原型 ({{duration}})"
+            type: bullet-list
+            template: |
+              - 核心機制實作
+              - 技術概念驗證
+              - 初始遊戲測試和迭代
+          - id: phase-3-production
+            title: "階段 3：製作 ({{duration}})"
+            type: bullet-list
+            template: |
+              - 完整功能開發
+              - 內容建立和整合
+              - 全面的測試和最佳化
+      - id: documentation-pipeline
+        title: 文件管線
+        sections:
+          - id: required-documents
+            title: 必要文件
+            type: numbered-list
+            template: |
+              遊戲設計文件 (GDD) - {{target_completion}}
+              技術架構文件 - {{target_completion}}
+              美術風格指南 - {{target_completion}}
+              製作計畫 - {{target_completion}}
+      - id: validation-plan
+        title: 驗證計畫
+        template: |
+          **概念測試：**
+
+          - {{validation_method_1}} - {{timeline}}
+          - {{validation_method_2}} - {{timeline}}
+
+          **原型測試：**
+
+          - {{testing_approach}} - {{timeline}}
+          - {{feedback_collection_method}} - {{timeline}}
+
+  - id: appendices
+    title: 附錄
+    sections:
+      - id: research-materials
+        title: 研究資料
+        instruction: 包含任何支援簡報的研究、競爭分析或市場資料
+      - id: brainstorming-notes
+        title: 腦力激盪筆記
+        instruction: 參考任何導致此簡報的腦力激盪會議
+      - id: stakeholder-input
+        title: 利害關係人輸入
+        instruction: 包含塑造願景的關鍵利害關係人輸入
+      - id: change-log
+        title: 變更記錄
+        instruction: 追蹤文件版本和變更
+        type: table
+        template: |
+          | 日期 | 版本 | 說明 | 作者 |
+          | :--- | :------ | :---------- | :----- |

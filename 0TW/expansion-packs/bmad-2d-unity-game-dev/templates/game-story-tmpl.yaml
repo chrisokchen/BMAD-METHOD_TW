@@ -1,0 +1,256 @@
+template:
+  id: game-story-template-v3
+  name: 遊戲開發故事
+  version: 3.0
+  output:
+    format: markdown
+    filename: "stories/{{epic_name}}/{{story_id}}-{{story_name}}.md"
+    title: "故事：{{story_title}}"
+
+workflow:
+  mode: interactive
+
+sections:
+  - id: initial-setup
+    instruction: |
+      此範本會建立詳細的遊戲開發故事，可立即由遊戲開發人員執行。每個故事都應專注於一個有助於整體遊戲功能的單一、可實作的功能。
+
+      在開始之前，請確保您可以存取：
+
+      - 遊戲設計文件 (GDD)
+      - 遊戲架構文件
+      - 此史詩中的任何現有故事
+
+      故事應足夠具體，以便開發人員無需額外的設計決策即可實作。
+
+  - id: story-header
+    content: |
+      **史詩：** {{epic_name}}  
+      **故事 ID：** {{story_id}}  
+      **優先順序：** {{高|中|低}}  
+      **點數：** {{story_points}}  
+      **狀態：** 草稿
+
+  - id: description
+    title: 說明
+    instruction: 提供此故事實作內容的清晰、簡潔的說明。專注於正在建置的特定遊戲功能或系統。參考定義此功能的 GDD 部分。
+    template: "{{clear_description_of_what_needs_to_be_implemented}}"
+
+  - id: acceptance-criteria
+    title: 驗收標準
+    instruction: 定義必須滿足才能將故事視為完成的特定、可測試的條件。每個標準都應可驗證並直接與遊戲功能相關。
+    sections:
+      - id: functional-requirements
+        title: 功能需求
+        type: checklist
+        items:
+          - "{{specific_functional_requirement}}"
+      - id: technical-requirements
+        title: 技術需求
+        type: checklist
+        items:
+          - 程式碼遵循 C# 最佳實務
+          - 在目標裝置上維持穩定的影格率
+          - 沒有記憶體洩漏或效能下降
+          - "{{specific_technical_requirement}}"
+      - id: game-design-requirements
+        title: 遊戲設計需求
+        type: checklist
+        items:
+          - "{{gameplay_requirement_from_gdd}}"
+          - "{{balance_requirement_if_applicable}}"
+          - "{{player_experience_requirement}}"
+
+  - id: technical-specifications
+    title: 技術規格
+    instruction: 提供指導實作的特定技術細節。根據遊戲架構包含類別名稱、檔案位置和整合點。
+    sections:
+      - id: files-to-modify
+        title: 要建立/修改的檔案
+        template: |
+          **新檔案：**
+
+          - `{{file_path_1}}` - {{purpose}}
+          - `{{file_path_2}}` - {{purpose}}
+
+          **修改的檔案：**
+
+          - `{{existing_file_1}}` - {{changes_needed}}
+          - `{{existing_file_2}}` - {{changes_needed}}
+      - id: class-interface-definitions
+        title: 類別/介面定義
+        instruction: 定義所需的特定 C# 介面和類別結構
+        type: code
+        language: c#
+        template: |
+          // {{interface_name}}
+          public interface {{InterfaceName}}
+          {
+              {{type}} {{Property1}} { get; set; }
+              {{return_type}} {{Method1}}({{params}});
+          }
+
+          // {{class_name}}
+          public class {{ClassName}} : MonoBehaviour
+          {
+              private {{type}} _{{property}};
+
+              private void Awake()
+              {
+                  // 實作需求
+              }
+
+              public {{return_type}} {{Method1}}({{params}})
+              {
+                  // 方法需求
+              }
+          }
+      - id: integration-points
+        title: 整合點
+        instruction: 指定此功能如何與現有系統整合
+        template: |
+          **場景整合：**
+
+          - {{scene_name}}: {{integration_details}}
+
+          **元件相依性：**
+
+          - {{component_name}}: {{dependency_description}}
+
+          **事件通訊：**
+
+          - 發射：`{{event_name}}` 當 {{condition}}
+          - 監聽：`{{event_name}}` 以 {{response}}
+
+  - id: implementation-tasks
+    title: 實作任務
+    instruction: 將實作分解為特定、有序的任務。每個任務都應可在 1-4 小時內完成。
+    sections:
+      - id: dev-agent-record
+        title: 開發代理程式記錄
+        template: |
+          **任務：**
+
+          - [ ] {{task_1_description}}
+          - [ ] {{task_2_description}}
+          - [ ] {{task_3_description}}
+          - [ ] {{task_4_description}}
+          - [ ] 為 {{component}} 撰寫單元測試
+          - [ ] 與 {{related_system}} 進行整合測試
+          - [ ] 效能測試和最佳化
+
+          **偵錯記錄：**
+          | 任務 | 檔案 | 變更 | 已還原？ |
+          |------|------|--------|-----------|
+          | | | | |
+
+          **完成說明：**
+
+          <!-- 僅註明與需求的偏差，保持在 50 字以內 -->
+
+          **變更記錄：**
+
+          <!-- 僅實作期間的需求變更 -->
+
+  - id: game-design-context
+    title: 遊戲設計背景
+    instruction: 參考此故事實作的 GDD 特定部分
+    template: |
+      **GDD 參考：** {{section_name}} ({{page_or_section_number}})
+
+      **遊戲機制：** {{mechanic_name}}
+
+      **玩家體驗目標：** {{experience_description}}
+
+      **平衡參數：**
+
+      - {{parameter_1}}: {{value_or_range}}
+      - {{parameter_2}}: {{value_or_range}}
+
+  - id: testing-requirements
+    title: 測試需求
+    instruction: 定義此遊戲功能的特定測試標準
+    sections:
+      - id: unit-tests
+        title: 單元測試
+        template: |
+          **測試檔案：**
+
+          - `Assets/Tests/EditMode/{{component_name}}Tests.cs`
+
+          **測試情境：**
+
+          - {{test_scenario_1}}
+          - {{test_scenario_2}}
+          - {{edge_case_test}}
+      - id: game-testing
+        title: 遊戲測試
+        template: |
+          **手動測試案例：**
+
+          1. {{test_case_1_description}}
+
+            - 預期：{{expected_behavior}}
+            - 效能：{{performance_expectation}}
+
+          2. {{test_case_2_description}}
+            - 預期：{{expected_behavior}}
+            - 邊界案例：{{edge_case_handling}}
+      - id: performance-tests
+        title: 效能測試
+        template: |
+          **要驗證的指標：**
+
+          - 影格率維持穩定的 FPS
+          - 記憶體使用量保持在 {{memory_limit}}MB 以下
+          - {{feature_specific_performance_metric}}
+
+  - id: dependencies
+    title: 相依性
+    instruction: 列出在實作此故事之前必須完成的任何相依性
+    template: |
+      **故事相依性：**
+
+      - {{story_id}}: {{dependency_description}}
+
+      **技術相依性：**
+
+      - {{system_or_file}}: {{requirement}}
+
+      **資產相依性：**
+
+      - {{asset_type}}: {{asset_description}}
+      - 位置：`{{asset_path}}`
+
+  - id: definition-of-done
+    title: 完成的定義
+    instruction: 在故事被視為完成之前必須完成的檢查清單
+    type: checklist
+    items:
+      - 所有驗收標準皆已滿足
+      - 程式碼已審查並核准
+      - 單元測試已撰寫並通過
+      - 整合測試已通過
+      - 效能目標已達成
+      - 沒有 C# 編譯器錯誤或警告
+      - 文件已更新
+      - "{{game_specific_dod_item}}"
+
+  - id: notes
+    title: 備註
+    instruction: 任何額外的背景、設計決策或實作說明
+    template: |
+      **實作說明：**
+
+      - {{note_1}}
+      - {{note_2}}
+
+      **設計決策：**
+
+      - {{decision_1}}: {{rationale}}
+      - {{decision_2}}: {{rationale}}
+
+      **未來考量：**
+
+      - {{future_enhancement_1}}
+      - {{future_optimization_1}}

@@ -1,0 +1,92 @@
+# <!-- Powered by BMAD™ Core -->
+---
+template:
+  id: character-profile
+  name: 角色設定範本
+  version: 1.0
+  description: 深度角色發展工作表
+  output:
+    format: markdown
+    filename: "{{character_name}}-profile.md"
+
+workflow:
+  elicitation: true
+  allow_skip: false
+sections:
+  - id: basics
+    title: 基本資訊
+    instruction: |
+      建立角色基礎：
+      - 全名和暱稱
+      - 年齡和生日
+      - 外貌描述
+      - 職業/角色
+      - 社會地位
+      - 第一印象
+  - id: psychology
+    title: 心理設定
+    instruction: |
+      發展內心世界：
+      - 核心創傷/心魔
+      - 他們相信的謊言
+      - 想要 (外在目標)
+      - 需要 (內在成長)
+      - 恐懼 (最大的)
+      - 人格類型/氣質
+      - 防禦機制
+    elicit: true
+  - id: backstory
+    title: 背景故事
+    instruction: |
+      創造 formative 歷史：
+      - 家庭動態
+      - 決定性的童年事件
+      - 教育/訓練
+      - 過去的關係
+      - 失敗與成功
+      - 持有的秘密
+    elicit: true
+  - id: voice
+    title: 聲音與對話
+    instruction: |
+      定義說話模式：
+      - 詞彙量
+      - 說話節奏
+      - 口頭禪
+      - 他們避免的話題
+      - 他們如何爭論
+      - 幽默風格
+      - 三句範例台詞
+    elicit: true
+  - id: relationships
+    title: 人際關係
+    instruction: |
+      繪製關係圖：
+      - 家庭關係
+      - 戀愛史/對象
+      - 朋友和盟友
+      - 敵人和對手
+      - 導師人物
+      - 權力動態
+  - id: arc
+    title: 角色弧線
+    instruction: |
+      設計轉變：
+      - 起始狀態
+      - 煽動事件的影響
+      - 抗拒改變
+      - 轉折點
+      - 黑暗時刻
+      - 突破
+      - 最終狀態
+    elicit: true
+  - id: details
+    title: 獨特細節
+    instruction: |
+      新增令人難忘的細節：
+      - 習慣和舉止
+      - 珍愛的財產
+      - 日常作息
+      - 討厭的事物
+      - 隱藏的才能
+      - 矛盾之處

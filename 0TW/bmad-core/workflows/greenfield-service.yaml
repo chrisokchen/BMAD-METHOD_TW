@@ -1,0 +1,207 @@
+# <!-- 由 BMAD™ Core 提供支援 -->
+workflow:
+  id: greenfield-service
+  name: 綠地服務/API 開發
+  description: >-
+    用於從概念到開發建置後端服務的代理程式工作流程。
+    支援複雜服務的綜合規劃和簡單 API 的快速原型製作。
+  type: greenfield
+  project_types:
+    - rest-api
+    - graphql-api
+    - microservice
+    - backend-service
+    - api-prototype
+    - simple-service
+
+  sequence:
+    - agent: analyst
+      creates: project-brief.md
+      optional_steps:
+        - brainstorming_session
+        - market_research_prompt
+      notes: "可以先進行腦力激盪，然後在建立專案簡報前進行可選的深度研究。儲存輸出：將最終的 project-brief.md 複製到專案的 docs/ 資料夾。"
+
+    - agent: pm
+      creates: prd.md
+      requires: project-brief.md
+      notes: "從專案簡報使用 prd-tmpl 建立 PRD，專注於 API/服務需求。儲存輸出：將最終的 prd.md 複製到專案的 docs/ 資料夾。"
+
+    - agent: architect
+      creates: architecture.md
+      requires: prd.md
+      optional_steps:
+        - technical_research_prompt
+      notes: "使用 architecture-tmpl 建立後端/服務架構。可能會建議變更 PRD 故事或新增故事。儲存輸出：將最終的 architecture.md 複製到專案的 docs/ 資料夾。"
+
+    - agent: pm
+      updates: prd.md (if needed)
+      requires: architecture.md
+      condition: architecture_suggests_prd_changes
+      notes: "如果架構師建議變更故事，請更新 PRD 並將完整的未經修改的 prd.md 重新匯出至 docs/ 資料夾。"
+
+    - agent: po
+      validates: all_artifacts
+      uses: po-master-checklist
+      notes: "驗證所有文件的一致性和完整性。可能需要更新任何文件。"
+
+    - agent: various
+      updates: any_flagged_documents
+      condition: po_checklist_issues
+      notes: "如果 PO 發現問題，請返回相關的代理程式進行修正並重新匯出更新後的文件至 docs/ 資料夾。"
+
+    - agent: po
+      action: shard_documents
+      creates: sharded_docs
+      requires: all_artifacts_in_project
+      notes: |
+        為 IDE 開發分片文件：
+        - 選項 A：使用 PO 代理程式分片：@po 然後要求分片 docs/prd.md
+        - 選項 B：手動：將 shard-doc 任務 + docs/prd.md 拖曳至聊天室
+        - 建立 docs/prd/ 和 docs/architecture/ 資料夾，其中包含分片的內容
+
+    - agent: sm
+      action: create_story
+      creates: story.md
+      requires: sharded_docs
+      repeats: for_each_epic
+      notes: |
+        故事建立週期：
+        - SM 代理程式 (新聊天)：@sm → *create
+        - 從分片的文件建立下一個故事
+        - 故事以「草稿」狀態開始
+
+    - agent: analyst/pm
+      action: review_draft_story
+      updates: story.md
+      requires: story.md
+      optional: true
+      condition: user_wants_story_review
+      notes: |
+        可選：檢閱並核准草稿故事
+        - 注意：story-review 任務即將推出
+        - 檢閱故事的完整性和一致性
+        - 更新故事狀態：草稿 → 已核准
+
+    - agent: dev
+      action: implement_story
+      creates: implementation_files
+      requires: story.md
+      notes: |
+        開發代理程式 (新聊天)：@dev
+        - 實作已核准的故事
+        - 使用所有變更更新檔案清單
+        - 完成後將故事標示為「審查中」
+
+    - agent: qa
+      action: review_implementation
+      updates: implementation_files
+      requires: implementation_files
+      optional: true
+      notes: |
+        可選：QA 代理程式 (新聊天)：@qa → review-story
+        - 資深開發人員審查，具備重構能力
+        - 直接修正小型問題
+        - 為剩餘項目留下檢查清單
+        - 更新故事狀態 (審查中 → 完成或維持審查中)
+
+    - agent: dev
+      action: address_qa_feedback
+      updates: implementation_files
+      condition: qa_left_unchecked_items
+      notes: |
+        如果 QA 留下未勾選的項目：
+        - 開發代理程式 (新聊天)：處理剩餘項目
+        - 返回 QA 進行最終核准
+
+    - step: repeat_development_cycle
+      action: continue_for_all_stories
+      notes: |
+        為所有史詩故事重複故事週期 (SM → 開發 → QA)
+        繼續直到 PRD 中的所有故事都完成
+
+    - agent: po
+      action: epic_retrospective
+      creates: epic-retrospective.md
+      condition: epic_complete
+      optional: true
+      notes: |
+        可選：史詩完成後
+        - 注意：epic-retrospective 任務即將推出
+        - 驗證史詩是否已正確完成
+        - 記錄學習和改善
+
+    - step: workflow_end
+      action: project_complete
+      notes: |
+        所有故事都已實作和審查！
+        服務開發階段完成。
+
+        參考：{root}/data/bmad-kb.md#IDE Development Workflow
+
+  flow_diagram: |
+    ```mermaid
+    graph TD
+        A[開始：服務開發] --> B[分析師：project-brief.md]
+        B --> C[產品經理：prd.md]
+        C --> D[架構師：architecture.md]
+        D --> E{架構師建議 PRD 變更？}
+        E -->|是| F[產品經理：更新 prd.md]
+        E -->|否| G[產品負責人：驗證所有產出物]
+        F --> G
+        G --> H{產品負責人發現問題？}
+        H -->|是| I[返回相關代理程式進行修正]
+        H -->|否| J[產品負責人：分片文件]
+        I --> G
+        
+        J --> K[sm：建立故事]
+        K --> L{審查草稿故事？}
+        L -->|是| M[分析師/產品經理：審查並核准故事]
+        L -->|否| N[開發：實作故事]
+        M --> N
+        N --> O{QA 審查？}
+        O -->|是| P[qa：審查實作]
+        O -->|否| Q{更多故事？}
+        P --> R{QA 發現問題？}
+        R -->|是| S[開發：處理 QA 回饋]
+        R -->|否| Q
+        S --> P
+        Q -->|是| K
+        Q -->|否| T{史詩回顧？}
+        T -->|是| U[產品負責人：史詩回顧]
+        T -->|否| V[專案完成]
+        U --> V
+
+        B -.-> B1[可選：腦力激盪]
+        B -.-> B2[可選：市場研究]
+        D -.-> D1[可選：技術研究]
+
+        style V fill:#90EE90
+        style J fill:#ADD8E6
+        style K fill:#ADD8E6
+        style N fill:#ADD8E6
+        style B fill:#FFE4B5
+        style C fill:#FFE4B5
+        style D fill:#FFE4B5
+        style M fill:#F0E68C
+        style P fill:#F0E68C
+        style U fill:#F0E68C
+    ```
+
+  decision_guidance:
+    when_to_use:
+      - 建置生產 API 或微服務
+      - 多個端點和複雜的業務邏輯
+      - 需要綜合的文件和測試
+      - 將涉及多個團隊成員
+      - 預期長期維護
+      - 企業或外部 API
+
+  handoff_prompts:
+    analyst_to_pm: "專案簡報已完成。請將其儲存為專案中的 docs/project-brief.md，然後建立 PRD。"
+    pm_to_architect: "PRD 已準備就緒。請將其儲存為專案中的 docs/prd.md，然後建立服務架構。"
+    architect_review: "架構已完成。請將其儲存為 docs/architecture.md。您是否建議對 PRD 故事進行任何變更或需要新增新故事？"
+    architect_to_pm: "請使用建議的故事變更更新 PRD，然後將完整的未經修改的 prd.md 重新匯出至 docs/。"
+    updated_to_po: "所有文件都已準備就緒，位於 docs/ 資料夾中。請驗證所有產出物的一致性。"
+    po_issues: "PO 在 [文件] 中發現問題。請返回 [代理程式] 進行修正並重新儲存更新後的文件。"
+    complete: "所有規劃產出物皆已驗證並儲存在 docs/ 資料夾中。移至 IDE 環境以開始開發。"

@@ -1,0 +1,97 @@
+# <!-- Powered by BMAD™ Core -->
+---
+template:
+  id: beta-feedback-form-tmpl
+  name: Beta 意見回饋表單
+  version: 1.0
+  description: 為 Beta 讀者設計的結構化問卷
+  output:
+    format: markdown
+    filename: "beta-feedback-{{reader_name}}.md"
+
+workflow:
+  elicitation: true
+  allow_skip: true
+
+sections:
+  - id: reader_info
+    title: 讀者資訊
+    instruction: |
+      收集讀者詳細資訊：
+      - 讀者姓名
+      - 閱讀經驗程度
+      - 類型偏好
+      - 回饋日期
+    elicit: true
+
+  - id: overall_impressions
+    title: 整體印象
+    instruction: |
+      收集一般反應：
+      - 整體上哪些地方做得很好
+      - 哪些地方讓您感到困惑或無聊
+      - 最難忘的時刻
+      - 整體評分 (1-10)
+    elicit: true
+
+  - id: characters
+    title: 角色回饋
+    instruction: |
+      評估角色發展：
+      - 最喜歡的角色以及原因
+      - 最不吸引人的角色以及原因
+      - 角色的可信度
+      - 角色弧線的滿意度
+      - 對話的真實性
+    elicit: true
+
+  - id: plot_pacing
+    title: 情節與節奏
+    instruction: |
+      評估故事結構：
+      - 高潮場景
+      - 最慢的部分
+      - 情節漏洞或混淆之處
+      - 節奏問題
+      - 可預測性問題
+    elicit: true
+
+  - id: world_setting
+    title: 世界與設定
+    instruction: |
+      檢閱世界建構：
+      - 設定清晰度
+      - 世界一致性
+      - 沉浸感程度
+      - 描述平衡
+    elicit: true
+
+  - id: emotional_response
+    title: 情感回應
+    instruction: |
+      記錄情感影響：
+      - 感受到的強烈情感
+      - 感動您的場景
+      - 與角色的連結
+      - 對結局的滿意度
+    elicit: true
+
+  - id: technical_issues
+    title: 技術問題
+    instruction: |
+      注意任何技術問題：
+      - 文法/拼寫錯誤
+      - 連續性問題
+      - 格式問題
+      - 令人困惑的段落
+    elicit: true
+
+  - id: suggestions
+    title: 最終建議
+    instruction: |
+      提供改進建議：
+      - 需要的前三大改進
+      - 您會推薦給其他人嗎
+      - 與類似書籍的比較
+      - 其他評論
+    elicit: true

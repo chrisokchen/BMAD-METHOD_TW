@@ -1,0 +1,705 @@
+template:
+  id: game-design-doc-template-v3
+  name: 遊戲設計文件 (GDD)
+  version: 4.0
+  output:
+    format: markdown
+    filename: docs/game-design-document.md
+    title: "{{game_title}} 遊戲設計文件 (GDD)"
+
+workflow:
+  mode: interactive
+  elicitation: advanced-elicitation
+
+sections:
+  - id: goals-context
+    title: 目標與背景
+    instruction: |
+      詢問是否有專案簡報文件。如果沒有，強烈建議先使用 project-brief-tmpl 建立一份 (它提供了必要的基礎：問題陳述、目標使用者、成功指標、MVP 範圍、限制)。如果使用者堅持在沒有簡報的情況下建立 GDD，請在「目標」部分收集此資訊。如果專案簡報存在，請檢閱並用它來填寫「目標」(期望的遊戲開發成果的項目符號清單) 和「背景」(關於此遊戲概念將交付什麼以及為什麼的 1-2 個簡短段落)，以便我們確定 GDD 的範圍內和範圍外。包含用於版本追蹤的變更記錄表。
+    sections:
+      - id: goals
+        title: 目標
+        type: bullet-list
+        instruction: 如果成功，GDD 將交付的期望成果的 1 行項目符號清單 - 遊戲開發和玩家體驗目標
+        examples:
+          - 建立一個引人入勝的 2D 平台遊戲，教玩家基本的程式設計概念
+          - 交付一款在低階 Android 裝置上流暢執行的精美手機遊戲
+          - 為未來的擴充套件和內容更新建立基礎
+      - id: background
+        title: 背景
+        type: paragraphs
+        instruction: 1-2 個簡短段落，總結遊戲概念背景、目標受眾需求、市場機會以及此遊戲解決的問題
+      - id: changelog
+        title: 變更記錄
+        type: table
+        columns: [日期, 版本, 說明, 作者]
+        instruction: 追蹤文件版本和變更
+
+  - id: executive-summary
+    title: 執行摘要
+    instruction: 建立一個引人入勝的總覽，擷取遊戲的精髓。先呈現此部分並取得使用者回饋，然後再繼續。
+    elicit: true
+    sections:
+      - id: core-concept
+        title: 核心概念
+        instruction: 2-3 句清楚地描述遊戲是什麼以及為何玩家會喜歡它
+        examples:
+          - 一款快節奏的 2D 平台遊戲，玩家可以操縱重力來解決謎題並在手繪世界中擊敗敵人。
+          - 一款教育益智遊戲，透過奇幻冒險中的視覺化程式設計區塊來教導程式設計概念。
+      - id: target-audience
+        title: 目標受眾
+        instruction: 定義主要和次要受眾的人口統計資料和遊戲偏好
+        template: |
+          **主要：** {{age_range}}, {{player_type}}, {{platform_preference}}
+          **次要：** {{secondary_audience}}
+        examples:
+          - "主要：8-16 歲，休閒手機遊戲玩家，偏好短時間遊戲"
+          - "次要：成人益智遊戲愛好者，尋找教學工具的教育工作者"
+      - id: platform-technical
+        title: 平台與技術需求
+        instruction: 根據技術偏好或使用者輸入，定義目標平台和 Unity 特定的需求
+        template: |
+          **主要平台：** {{platform}}
+          **引擎：** Unity {{unity_version}} & C#
+          **效能目標：** 在 {{minimum_device}} 上穩定 {{fps_target}} FPS
+          **螢幕支援：** {{resolution_range}}
+          **建置目標：** {{build_targets}}
+        examples:
+          - "主要平台：行動裝置 (iOS/Android)，引擎：Unity 2022.3 LTS & C#，效能：在 iPhone 8/Galaxy S8 上 60 FPS"
+      - id: unique-selling-points
+        title: 獨特賣點
+        instruction: 列出 3-5 個使此遊戲與競爭對手不同的關鍵功能
+        type: numbered-list
+        examples:
+          - 影響玩家和環境的創新重力操縱機制
+          - 在不影響遊戲樂趣的情況下無縫整合教育內容
+          - 從玩家行為中學習的適應性難度系統
+
+  - id: core-gameplay
+    title: 核心遊戲玩法
+    instruction: 此部分定義了基本的遊戲機制。在呈現每個子部分後，應用進階引出以確保完整性並收集其他詳細資訊。
+    elicit: true
+    sections:
+      - id: game-pillars
+        title: 遊戲支柱
+        instruction: 定義 3-5 個指導所有設計決策的核心支柱。這些應該是具體且可執行的，以利 Unity 開發。
+        type: numbered-list
+        template: |
+          **{{pillar_name}}** - {{description}}
+        examples:
+          - 直覺的控制 - 所有互動都必須在 30 秒內使用觸控或鍵盤學會
+          - 立即回饋 - 每個玩家動作都會在 0.1 秒內提供視覺和音訊回應
+          - 漸進式挑戰 - 難度透過機制複雜性增加，而非不公平的時機
+      - id: core-gameplay-loop
+        title: 核心遊戲循環
+        instruction: 定義玩家將重複的 30-60 秒循環。具體說明 Unity 實作的時間和玩家動作。
+        template: |
+          **主要循環 ({{duration}} 秒)：**
+
+          1. {{action_1}} ({{time_1}}s) - {{unity_component}}
+          2. {{action_2}} ({{time_2}}s) - {{unity_component}}
+          3. {{action_3}} ({{time_3}}s) - {{unity_component}}
+          4. {{reward_feedback}} ({{time_4}}s) - {{unity_component}}
+        examples:
+          - 觀察環境 (2s) - 攝影機控制器，識別謎題元素 (3s) - 突顯系統
+      - id: win-loss-conditions
+        title: 勝負條件
+        instruction: 清楚定義成功和失敗狀態，並附上 Unity 特定的實作說明
+        template: |
+          **勝利條件：**
+
+          - {{win_condition_1}} - Unity 事件：{{unity_event}}
+          - {{win_condition_2}} - Unity 事件：{{unity_event}}
+
+          **失敗狀態：**
+
+          - {{loss_condition_1}} - 觸發器：{{unity_trigger}}
+          - {{loss_condition_2}} - 觸發器：{{unity_trigger}}
+        examples:
+          - "勝利：玩家到達出口傳送門 - Unity 事件：OnTriggerEnter2D 帶有傳送門標籤"
+          - "失敗：生命值達到零 - 觸發器：生命值元件值 <= 0"
+
+  - id: game-mechanics
+    title: 遊戲機制
+    instruction: 詳細說明每個需要 Unity 實作的主要機制。每個機制都應足夠具體，以便開發人員建立 C# 腳本和預製件。
+    elicit: true
+    sections:
+      - id: primary-mechanics
+        title: 主要機制
+        repeatable: true
+        sections:
+          - id: mechanic
+            title: "{{mechanic_name}}"
+            template: |
+              **說明：** {{detailed_description}}
+
+              **玩家輸入：** {{input_method}} - Unity 輸入系統：{{input_action}}
+
+              **系統回應：** {{game_response}}
+
+              **Unity 實作說明：**
+
+              - **所需元件：** {{component_list}}
+              - **物理需求：** {{physics_2d_setup}}
+              - **動畫狀態：** {{animator_states}}
+              - **效能考量：** {{optimization_notes}}
+
+              **相依性：** {{other_mechanics_needed}}
+
+              **腳本架構：**
+
+              - {{script_name}}.cs - {{responsibility}}
+              - {{manager_script}}.cs - {{management_role}}
+            examples:
+              - "所需元件：Rigidbody2D、BoxCollider2D、PlayerMovement 腳本"
+              - "物理需求：用於地面摩擦的 2D 物理材質，重力尺度 3"
+      - id: controls
+        title: 控制項
+        instruction: 使用 Unity 的輸入系統定義不同平台的所有輸入方法
+        type: table
+        template: |
+          | 動作 | 桌上型電腦 | 行動裝置 | 遊戲手把 | Unity 輸入動作 |
+          | ------ | ------- | ------ | ------- | ------------------ |
+          | {{action}} | {{key}} | {{gesture}} | {{button}} | {{input_action}} |
+        examples:
+          - 向左移動, A/向左箭頭, 向左滑動, 左搖桿, <Move>/x
+
+  - id: progression-balance
+    title: 進度與平衡
+    instruction: 定義玩家如何晉級以及難度如何調整。此部分應提供清晰的 Unity 實作和可編寫腳本物件的參數。
+    elicit: true
+    sections:
+      - id: player-progression
+        title: 玩家進度
+        template: |
+          **進度類型：** {{linear|branching|metroidvania}}
+
+          **關鍵里程碑：**
+
+          1. **{{milestone_1}}** - {{unlock_description}} - Unity: {{scriptable_object_update}}
+          2. **{{milestone_2}}** - {{unlock_description}} - Unity: {{scriptable_object_update}}
+          3. **{{milestone_3}}** - {{unlock_description}} - Unity: {{scriptable_object_update}}
+
+          **儲存資料結構：**
+
+          ```csharp
+          [System.Serializable]
+          public class PlayerProgress
+          {
+              {{progress_fields}}
+          }
+          ```
+        examples:
+          - public int currentLevel, public bool[] unlockedAbilities, public float totalPlayTime
+      - id: difficulty-curve
+        title: 難度曲線
+        instruction: 提供可作為 Unity ScriptableObjects 實作的特定平衡參數
+        template: |
+          **教學階段：** {{duration}} - {{difficulty_description}}
+          - Unity 組態：{{scriptable_object_values}}
+
+          **遊戲初期：** {{duration}} - {{difficulty_description}}
+          - Unity 組態：{{scriptable_object_values}}
+
+          **遊戲中期：** {{duration}} - {{difficulty_description}}
+          - Unity 組態：{{scriptable_object_values}}
+
+          **遊戲後期：** {{duration}} - {{difficulty_description}}
+          - Unity 組態：{{scriptable_object_values}}
+        examples:
+          - "enemy speed: 2.0f, jump height: 4.5f, obstacle density: 0.3f"
+      - id: economy-resources
+        title: 經濟與資源
+        condition: has_economy
+        instruction: 定義任何遊戲內貨幣、資源或收藏品，並附上 Unity 實作細節
+        type: table
+        template: |
+          | 資源 | 賺取率 | 花費率 | 目的 | 上限 | Unity ScriptableObject |
+          | -------- | --------- | ---------- | ------- | --- | --------------------- |
+          | {{resource}} | {{rate}} | {{rate}} | {{use}} | {{max}} | {{so_name}} |
+        examples:
+          - 硬幣, 每個敵人 1-3, 每次升級 10-50, 購買能力, 9999, CurrencyData
+
+  - id: level-design-framework
+    title: 關卡設計框架
+    instruction: 提供開發人員可用於建立 Unity 場景和預製件的關卡建立指南。專注於模組化設計和可重複使用的元件。
+    elicit: true
+    sections:
+      - id: level-types
+        title: 關卡類型
+        repeatable: true
+        sections:
+          - id: level-type
+            title: "{{level_type_name}}"
+            template: |
+              **目的：** {{gameplay_purpose}}
+              **目標持續時間：** {{target_time}}
+              **關鍵元素：** {{required_mechanics}}
+              **難度等級：** {{relative_difficulty}}
+
+              **Unity 場景結構：**
+
+              - **環境：** {{tilemap_setup}}
+              - **遊戲物件：** {{prefab_list}}
+              - **光照：** {{lighting_setup}}
+              - **音訊：** {{audio_sources}}
+
+              **關卡流程範本：**
+
+              - **介紹：** {{intro_description}} - 區域：{{unity_area_bounds}}
+              - **挑戰：** {{main_challenge}} - 機制：{{active_components}}
+              - **解決：** {{completion_requirement}} - 觸發器：{{completion_trigger}}
+
+              **可重複使用的預製件：**
+
+              - {{prefab_name}} - {{prefab_purpose}}
+            examples:
+              - "環境：具有平台圖塊集的 TilemapRenderer，光照：2D 全域光 + 點光源"
+      - id: level-progression
+        title: 關卡進度
+        template: |
+          **世界結構：** {{linear|hub|open}}
+          **總關卡數：** {{number}}
+          **解鎖模式：** {{progression_method}}
+          **場景管理：** {{unity_scene_loading}}
+
+          **Unity 場景組織：**
+
+          - 場景命名：{{naming_convention}}
+          - 可定址資產：{{addressable_groups}}
+          - 載入畫面：{{loading_implementation}}
+        examples:
+          - "場景命名：World{X}_Level{Y}_Name，可定址群組：Levels_World1, World_Environments"
+
+  - id: technical-specifications
+    title: 技術規格
+    instruction: 定義將指導架構和實作決策的 Unity 特定技術需求。參考 Unity 文件和最佳實務。
+    elicit: true
+    choices:
+      render_pipeline: [內建, URP, HDRP]
+      input_system: [舊版, 新輸入系統, 兩者]
+      physics: [僅 2D, 僅 3D, 混合]
+    sections:
+      - id: unity-configuration
+        title: Unity 專案組態
+        template: |
+          **Unity 版本：** {{unity_version}} (建議 LTS)
+          **渲染管線：** {{內建|URP|HDRP}}
+          **輸入系統：** {{舊版|新輸入系統|兩者}}
+          **物理：** {{僅 2D|僅 3D|混合}}
+          **腳本後端：** {{Mono|IL2CPP}}
+          **API 相容性：** {{.NET Standard 2.1|.NET Framework}}
+
+          **所需套件：**
+
+          - {{package_name}} {{version}} - {{purpose}}
+
+          **專案設定：**
+
+          - 色彩空間：{{Linear|Gamma}}
+          - 品質設定：{{quality_levels}}
+          - 物理設定：{{physics_config}}
+        examples:
+          - com.unity.addressables 1.20.5 - 資產載入和記憶體管理
+          - "色彩空間：線性，品質：行動裝置/桌上型電腦預設，重力：-20"
+      - id: performance-requirements
+        title: 效能需求
+        template: |
+          **影格率：** {{fps_target}} FPS (低階裝置最低 {{min_fps}})
+          **記憶體使用量：** <{{memory_limit}}MB 堆積，<{{texture_memory}}MB 紋理
+          **載入時間：** <{{load_time}}s 初始，<{{level_load}}s 關卡之間
+          **電池使用量：** 針對行動裝置進行了最佳化 - {{battery_target}} 小時遊戲時間
+
+          **Unity 分析器目標：**
+
+          - CPU 影格時間：<{{cpu_time}}ms
+          - GPU 影格時間：<{{gpu_time}}ms
+          - GC 配置：<{{gc_limit}}KB 每影格
+          - 繪製呼叫：<{{draw_calls}} 每影格
+        examples:
+          - "60 FPS (最低 30)，CPU：<16.67ms，GPU：<16.67ms，GC：<4KB，繪製：<50"
+      - id: platform-specific
+        title: 平台特定需求
+        template: |
+          **桌上型電腦：**
+
+          - 解析度：{{min_resolution}} - {{max_resolution}}
+          - 輸入：鍵盤、滑鼠、遊戲手把 ({{gamepad_support}})
+          - 建置目標：{{desktop_targets}}
+
+          **行動裝置：**
+
+          - 解析度：{{mobile_min}} - {{mobile_max}}
+          - 輸入：觸控、加速計 ({{sensor_support}})
+          - 作業系統：iOS {{ios_min}}+，Android {{android_min}}+ (API {{api_level}})
+          - 裝置需求：{{device_specs}}
+
+          **網頁 (如果適用)：**
+
+          - WebGL 版本：{{webgl_version}}
+          - 瀏覽器支援：{{browser_list}}
+          - 壓縮：{{compression_format}}
+        examples:
+          - "解析度：1280x720 - 4K，遊戲手把：透過輸入系統支援 Xbox/PlayStation 控制器"
+      - id: asset-requirements
+        title: 資產需求
+        instruction: 定義 Unity 管線最佳化的資產規格
+        template: |
+          **2D 美術資產：**
+
+          - 精靈：{{sprite_resolution}} at {{ppu}} PPU
+          - 紋理格式：{{texture_compression}}
+          - 圖集策略：{{sprite_atlas_setup}}
+          - 動畫：{{animation_type}} at {{framerate}} FPS
+
+          **音訊資產：**
+
+          - 音樂：{{audio_format}} at {{sample_rate}} Hz
+          - 音效：{{sfx_format}} at {{sfx_sample_rate}} Hz
+          - 壓縮：{{audio_compression}}
+          - 3D 音訊：{{spatial_audio}}
+
+          **UI 資產：**
+
+          - 畫布解析度：{{ui_resolution}}
+          - UI 縮放模式：{{scale_mode}}
+          - 字型：{{font_requirements}}
+          - 圖示大小：{{icon_specifications}}
+        examples:
+          - "精靈：32x32 至 256x256，16 PPU，格式：RGBA32 用於品質/RGBA16 用於效能"
+
+  - id: technical-architecture-requirements
+    title: 技術架構需求
+    instruction: 定義將指導遊戲的高階 Unity 架構模式和系統。專注於可擴展性和可維護性。
+    elicit: true
+    choices:
+      architecture_pattern: [MVC, MVVM, ECS, Component-Based]
+      save_system: [PlayerPrefs, JSON, Binary, Cloud]
+      audio_system: [Unity Audio, FMOD, Wwise]
+    sections:
+      - id: code-architecture
+        title: 程式碼架構模式
+        template: |
+          **架構模式：** {{MVC|MVVM|ECS|Component-Based|Custom}}
+
+          **所需核心系統：**
+
+          - **場景管理：** {{scene_manager_approach}}
+          - **狀態管理：** {{state_pattern_implementation}}
+          - **事件系統：** {{event_system_choice}}
+          - **物件池：** {{pooling_strategy}}
+          - **儲存/載入系統：** {{save_system_approach}}
+
+          **資料夾結構：**
+
+          ```
+          Assets/
+          ├── _Project/
+          │   ├── Scripts/
+          │   │   ├── {{folder_structure}}
+          │   ├── Prefabs/
+          │   ├── Scenes/
+          │   └── {{additional_folders}}
+          ```
+
+          **命名慣例：**
+
+          - 腳本：{{script_naming}}
+          - 預製件：{{prefab_naming}}
+          - 場景：{{scene_naming}}
+        examples:
+          - "架構：具有 ScriptableObject 資料容器的以元件為基礎的架構"
+          - "腳本：PascalCase (PlayerController)，預製件：Player_Prefab，場景：Level_01_Forest"
+      - id: unity-systems-integration
+        title: Unity 系統整合
+        template: |
+          **所需 Unity 系統：**
+
+          - **輸入系統：** {{input_implementation}}
+          - **動畫系統：** {{animation_approach}}
+          - **物理整合：** {{physics_usage}}
+          - **渲染功能：** {{rendering_requirements}}
+          - **資產串流：** {{asset_loading_strategy}}
+
+          **第三方整合：**
+
+          - {{integration_name}}: {{integration_purpose}}
+
+          **效能系統：**
+
+          - **分析整合：** {{profiling_setup}}
+          - **記憶體管理：** {{memory_strategy}}
+          - **建置管線：** {{build_automation}}
+        examples:
+          - "輸入系統：具有裝置切換功能的選單/遊戲玩法內容的動作對應"
+          - "DOTween：流暢的 UI 轉換和遊戲動畫"
+      - id: data-management
+        title: 資料管理
+        template: |
+          **儲存資料架構：**
+
+          - **格式：** {{PlayerPrefs|JSON|Binary|Cloud}}
+          - **結構：** {{save_data_organization}}
+          - **加密：** {{security_approach}}
+          - **雲端同步：** {{cloud_integration}}
+
+          **組態資料：**
+
+          - **ScriptableObjects：** {{scriptable_object_usage}}
+          - **設定管理：** {{settings_system}}
+          - **在地化：** {{localization_approach}}
+
+          **執行階段資料：**
+
+          - **快取策略：** {{cache_implementation}}
+          - **記憶體池：** {{pooling_objects}}
+          - **資產參考：** {{asset_reference_system}}
+        examples:
+          - "儲存資料：JSON 格式，AES 加密，儲存在持續性資料路徑中"
+          - "ScriptableObjects：遊戲設定、關卡組態、角色資料"
+
+  - id: development-phases
+    title: 開發階段與史詩規劃
+    instruction: 將 Unity 開發分解為可轉換為敏捷史詩的階段。每個階段都應交付遵循 Unity 最佳實務的可部署功能。
+    elicit: true
+    sections:
+      - id: phases-overview
+        title: 階段總覽
+        instruction: 呈現所有階段的高階清單以供使用者核准。每個階段的設計都應交付重要的 Unity 功能。
+        type: numbered-list
+        examples:
+          - "階段 1：Unity 基礎與核心系統：專案設定、輸入處理、基本場景管理"
+          - "階段 2：核心遊戲機制：玩家控制器、物理系統、基本遊戲循環"
+          - "階段 3：關卡系統與內容管線：場景載入、預製件系統、關卡進度"
+          - "階段 4：完善與平台最佳化：效能調整、平台特定功能、部署"
+      - id: phase-1-foundation
+        title: "階段 1：Unity 基礎與核心系統 ({{duration}})"
+        sections:
+          - id: foundation-design
+            title: "設計：Unity 專案基礎"
+            type: bullet-list
+            template: |
+              - 具有適當資料夾結構和命名慣例的 Unity 專案設定
+              - 核心架構實作 ({{architecture_pattern}})
+              - 具有所有平台動作對應的輸入系統組態
+              - 基本場景管理和狀態處理
+              - 開發工具設定 (偵錯、分析整合)
+              - 初始建置管線和平台組態
+            examples:
+              - "輸入系統：使用動作對應設定 PlayerInput 元件以進行移動和 UI"
+          - id: core-systems-design
+            title: "設計：必要的遊戲系統"
+            type: bullet-list
+            template: |
+              - 使用 {{save_format}} 格式的儲存/載入系統實作
+              - 使用 {{audio_system}} 整合的音訊系統設定
+              - 用於解耦元件通訊的事件系統
+              - 用於效能最佳化的物件池系統
+              - 基本 UI 框架和畫布組態
+              - 使用 ScriptableObjects 的設定和組態管理
+      - id: phase-2-gameplay
+        title: "階段 2：核心遊戲玩法實作 ({{duration}})"
+        sections:
+          - id: gameplay-mechanics-design
+            title: "設計：主要遊戲機制"
+            type: bullet-list
+            template: |
+              - 具有 {{movement_type}} 移動系統的玩家控制器
+              - 使用 Unity 物理的 {{primary_mechanic}} 實作
+              - 具有視覺回饋的 {{secondary_mechanic}} 系統
+              - 遊戲狀態管理 (遊玩、暫停、遊戲結束)
+              - 基本碰撞偵測和回應系統
+              - 與 Animator 控制器的動畫系統整合
+          - id: level-systems-design
+            title: "設計：關卡與內容系統"
+            type: bullet-list
+            template: |
+              - 場景載入和轉換系統
+              - 關卡進度和解鎖系統
+              - 基於預製件的關卡建構工具
+              - {{level_generation}} 關卡建立工作流程
+              - 收藏品和拾取系統
+              - 勝利/失敗條件實作
+      - id: phase-3-polish
+        title: "階段 3：完善與最佳化 ({{duration}})"
+        sections:
+          - id: performance-design
+            title: "設計：效能與平台最佳化"
+            type: bullet-list
+            template: |
+              - Unity 分析器分析和最佳化階段
+              - 記憶體管理和垃圾回收最佳化
+              - 資產最佳化 (紋理壓縮、音訊壓縮)
+              - 平台特定的效能調整
+              - 建置大小最佳化和資產捆綁
+              - 不同裝置層級的品質設定組態
+          - id: user-experience-design
+            title: "設計：使用者體驗與完善"
+            type: bullet-list
+            template: |
+              - 具有回應式設計的完整 UI/UX 實作
+              - 具有動態混音的音訊實作
+              - 視覺效果和粒子系統
+              - 無障礙功能實作
+              - 教學和新手教學流程
+              - 所有平台的最終測試和錯誤修正
+
+  - id: epic-list
+    title: 史詩清單
+    instruction: |
+      呈現所有史詩的高階清單以供使用者核准。每個史詩都應有一個標題和一個簡短 (1 句) 的目標陳述。這讓使用者可以在深入了解細節之前檢閱整體結構。
+
+      關鍵：史詩必須遵循敏捷最佳實務，按邏輯順序排列：
+
+      - 每個史詩都應專注於開發階段部分的一個階段及其設計，並交付一個重要、端對端、可完全部署的可測試功能增量
+      - 史詩 1 必須建立階段 1：Unity 基礎與核心系統 (專案設定、輸入處理、基本場景管理)，除非我們正在為現有應用程式新增新功能，同時也交付一個初始功能，即使像健康狀態檢查路由或顯示簡單的金絲雀頁面一樣簡單 - 在我們為第一個史詩製作故事時請記住這一點！
+      - 每個後續的史詩都建立在先前史詩的功能之上，交付在部署時為使用者或業務提供有形價值的主要功能區塊
+      - 並非每個專案都需要多個史詩，一個史詩需要交付價值。例如，一個完成的 API、元件或 scriptableobject 即使場景或遊戲物件尚未完成並計畫在單獨的史詩中，也可以交付價值。
+      - 寧可少一些史詩，但要讓使用者知道您的理由，並提供拆分它們的選項，如果有些看起來太大或專注於不同的事情。
+      - 跨領域的考量應貫穿史詩和故事，而不是最後的故事。例如，在史詩的最後一個故事中新增一個記錄框架，或在專案結束時作為最後的史詩或故事，這將是糟糕的，因為我們從一開始就沒有記錄。
+    elicit: true
+    examples:
+      - "史詩 1：Unity 基礎與核心系統：專案設定、輸入處理、基本場景管理"
+      - "史詩 2：核心遊戲機制：玩家控制器、物理系統、基本遊戲循環"
+      - "史詩 3：關卡系統與內容管線：場景載入、預製件系統、關卡進度"
+      - "史詩 4：完善與平台最佳化：效能調整、平台特定功能、部署"
+
+  - id: epic-details
+    title: 史詩 {{epic_number}} {{epic_title}}
+    repeatable: true
+    instruction: |
+      在史詩清單核准後，將每個史詩及其所有故事和驗收標準作為一個完整的審查單元呈現。
+
+      對於每個史詩，提供擴展的目標 (2-3 句描述所有故事將實現的目標和價值)。
+
+      關鍵故事排序需求：
+
+      - 史詩中的故事必須按邏輯順序排列
+      - 除了專案基礎的早期啟用故事外，每個故事都應是一個「垂直切片」，交付完整的功能
+      - 任何故事都不應依賴於後期故事或史詩的工作
+      - 識別並註明任何直接的先決條件故事
+      - 專注於「什麼」和「為什麼」，而不是「如何」(將技術實作留給架構師)，但要足夠精確以支援故事之間邏輯順序的操作順序。
+      - 確保每個故事都交付明確的使用者或業務價值，盡量避免啟用故事並將其建置到交付價值的故事中。
+      - 調整故事大小以利 AI 代理程式執行：每個故事都必須可由單一 AI 代理程式在一個專注的會話中完成，而不會出現內容溢出
+      - 思考「初級開發人員工作 2-4 小時」- 故事必須小、專注且獨立
+      - 如果故事看起來很複雜，請進一步分解，只要它能交付垂直切片
+    elicit: true
+    template: "{{epic_goal}}"
+    sections:
+      - id: story
+        title: 故事 {{epic_number}}.{{story_number}} {{story_title}}
+        repeatable: true
+        instruction: 提供一個清晰、簡潔的說明，說明此故事實作了什麼。專注於正在建置的特定遊戲功能或系統。參考定義此功能的 GDD 部分，並參考遊戲架構部分以取得其他實作和整合細節。
+        template: "{{clear_description_of_what_needs_to_be_implemented}}"
+        sections:
+          - id: acceptance-criteria
+            title: 驗收標準
+            instruction: 定義必須滿足才能將故事視為完成的特定、可測試的條件。每個標準都應可驗證並直接與遊戲功能相關。
+            sections:
+              - id: functional-requirements
+                title: 功能需求
+                type: checklist
+                items:
+                  - "{{specific_functional_requirement}}"
+              - id: technical-requirements
+                title: 技術需求
+                type: checklist
+                items:
+                  - 程式碼遵循 C# 最佳實務
+                  - 在目標裝置上維持穩定的影格率
+                  - 沒有記憶體洩漏或效能下降
+                  - "{{specific_technical_requirement}}"
+              - id: game-design-requirements
+                title: 遊戲設計需求
+                type: checklist
+                items:
+                  - "{{gameplay_requirement_from_gdd}}"
+                  - "{{balance_requirement_if_applicable}}"
+                  - "{{player_experience_requirement}}"
+
+  - id: success-metrics
+    title: 成功指標與品質保證
+    instruction: 使用可透過 Unity Analytics 和分析工具驗證的特定目標，定義 Unity 遊戲開發專案的可衡量目標。
+    elicit: true
+    sections:
+      - id: technical-metrics
+        title: 技術效能指標
+        type: bullet-list
+        template: |
+          - **影格率：** 一致的 {{fps_target}} FPS，低於 {{min_fps}} 的下降 <5%
+          - **載入時間：** 初始載入 <{{initial_load}}s，關卡轉換 <{{level_load}}s
+          - **記憶體使用量：** 堆積記憶體 <{{heap_limit}}MB，紋理記憶體 <{{texture_limit}}MB
+          - **當機率：** 所有支援的平台 <{{crash_threshold}}%
+          - **建置大小：** 最終建置 <{{size_limit}}MB (行動裝置)，<{{desktop_limit}}MB (桌上型電腦)
+          - **電池壽命：** 平均裝置上行動裝置遊戲時間 >{{battery_target}} 小時
+        examples:
+          - "影格率：在目標硬體上一致的 60 FPS，低於 45 FPS 的下降 <5%"
+          - "當機率：iOS/Android <0.5%，桌上型電腦平台 <0.1%"
+      - id: gameplay-metrics
+        title: 遊戲玩法與使用者參與度指標
+        type: bullet-list
+        template: |
+          - **教學完成率：** {{tutorial_rate}}% 的玩家完成基本教學
+          - **關卡進度：** {{progression_rate}}% 在第一次遊戲中達到 {{target_level}} 關卡
+          - **遊戲時間：** 平均遊戲時間 {{session_target}} 分鐘
+          - **玩家留存率：** 第 1 天：{{d1_retention}}%，第 7 天：{{d7_retention}}%，第 30 天：{{d30_retention}}%
+          - **遊戲完成率：** {{completion_rate}}% 完成主要遊戲內容
+          - **控制回應性：** 所有平台的輸入延遲 <{{input_lag}}ms
+        examples:
+          - "教學完成率：85% 的玩家完成移動和基本機制教學"
+          - "遊戲時間：行動裝置平均每次 15-20 分鐘，桌上型電腦每次 30-45 分鐘"
+      - id: platform-specific-metrics
+        title: 平台特定的品質指標
+        type: table
+        template: |
+          | 平台 | 影格率 | 載入時間 | 記憶體 | 建置大小 | 電池 |
+          | -------- | ---------- | --------- | ------ | ---------- | ------- |
+          | {{platform}} | {{fps}} | {{load}} | {{memory}} | {{size}} | {{battery}} |
+        examples:
+          - iOS, 60 FPS, <3s, <150MB, <80MB, 3+ 小時
+          - Android, 60 FPS, <5s, <200MB, <100MB, 2.5+ 小時
+
+  - id: next-steps-integration
+    title: 後續步驟與 BMad 整合
+    instruction: 定義此 GDD 如何與 BMad 的代理程式工作流程整合，以及需要哪些後續文件或流程。
+    sections:
+      - id: architecture-handoff
+        title: Unity 架構需求
+        instruction: 需要在 Unity 專案設定中實作的關鍵架構決策摘要
+        type: bullet-list
+        template: |
+          - 具有 {{render_pipeline}} 管線的 Unity {{unity_version}} 專案
+          - 具有 {{folder_structure}} 的 {{architecture_pattern}} 程式碼架構
+          - 所需套件：{{essential_packages}}
+          - 效能目標：{{key_performance_metrics}}
+          - 平台建置：{{deployment_targets}}
+      - id: story-creation-guidance
+        title: SM 代理程式的故事建立指南
+        instruction: 為故事管理員 (SM) 代理程式提供如何將此 GDD 分解為可實作的使用者故事的指南
+        template: |
+          **史詩優先順序：** {{epic_order_rationale}}
+
+          **故事大小調整指南：**
+
+          - 基礎故事：{{foundation_story_scope}}
+          - 功能故事：{{feature_story_scope}}
+          - 完善故事：{{polish_story_scope}}
+
+          **Unity 特定的故事考量：**
+
+          - 每個故事都應產生可測試的 Unity 場景或預製件
+          - 在驗收標準中包含特定的 Unity 元件和系統
+          - 考量跨平台測試需求
+          - 考量 Unity 建置和部署步驟
+        examples:
+          - "基礎故事：個別的 Unity 系統 (輸入、音訊、場景管理) - 每個 1-2 天"
+          - "功能故事：具有 UI 和回饋的完整遊戲機制 - 每個 2-4 天"
+      - id: recommended-agents
+        title: 建議的 BMad 代理程式順序
+        type: numbered-list
+        template: |
+          1. **{{agent_name}}**: {{agent_responsibility}}
+        examples:
+          - "Unity 架構師：建立具有特定 Unity 實作模式的詳細技術架構文件"
+          - "Unity 開發人員：根據架構實作核心系統和遊戲機制"
+          - "QA 測試人員：驗證效能指標和跨平台功能"

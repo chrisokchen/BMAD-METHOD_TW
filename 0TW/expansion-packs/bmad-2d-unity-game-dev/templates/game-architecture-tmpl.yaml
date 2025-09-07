@@ -1,0 +1,1031 @@
+# <!-- 由 BMAD™ Core 提供支援 -->
+template:
+  id: game-architecture-template-v3
+  name: 遊戲架構文件
+  version: 3.0
+  output:
+    format: markdown
+    filename: docs/game-architecture.md
+    title: "{{project_name}} 遊戲架構文件"
+
+workflow:
+  mode: interactive
+  elicitation: advanced-elicitation
+
+sections:
+  - id: introduction
+    title: 簡介
+    instruction: |
+      如果有的話，請在開始前檢閱任何提供的相關文件以收集所有相關內容。您至少應該找到並檢閱：遊戲設計文件 (GDD)、技術偏好。如果沒有這些文件，請詢問使用者哪些文件將作為遊戲架構的基礎。
+    sections:
+      - id: intro-content
+        content: |
+          本文件概述了 {{project_name}} 的完整技術架構，這是一款使用 Unity 和 C# 建置的 2D 遊戲。它作為 AI 驅動遊戲開發的技術基礎，確保所有遊戲系統的一致性和可擴展性。
+
+          此架構旨在支援遊戲設計文件中定義的遊戲機制，同時維持穩定的效能和跨平台相容性。
+      - id: starter-template
+        title: 入門範本或現有專案
+        instruction: |
+          在繼續進行遊戲架構設計之前，請檢查專案是否基於 Unity 範本或現有程式碼庫：
+
+          1. 檢閱 GDD 和腦力激盪簡報中是否有任何提及：
+          - Unity 範本 (2D 核心、2D 行動裝置、2D URP 等)
+          - 作為基礎的現有 Unity 專案
+          - Asset Store 套件或遊戲開發框架
+          - 要複製或改編的先前遊戲專案
+
+          2. 如果提及入門範本或現有專案：
+          - 要求使用者透過下列其中一種方式提供存取權限：
+            - Unity 範本文件的連結
+            - 上傳/附加專案檔案 (適用於小型專案)
+            - 分享專案儲存庫的連結 (GitHub、GitLab 等)
+          - 分析入門/現有專案以了解：
+            - 預先設定的 Unity 版本和渲染管線
+            - 專案結構和組織模式
+            - 內建套件和相依性
+            - 現有的架構模式和慣例
+            - 入門範本施加的任何限制或約束
+          - 使用此分析來為您的架構決策提供資訊並使其保持一致
+
+          3. 如果未提及入門範本但這是綠地專案：
+          - 根據目標平台建議適當的 Unity 範本
+          - 解釋其優點 (更快的設定、最佳實務、套件整合)
+          - 讓使用者決定是否使用
+
+          4. 如果使用者確認不使用入門範本：
+          - 從頭開始進行架構設計
+          - 請注意，所有 Unity 組態都需要手動設定
+
+          在繼續進行架構設計之前，請在此處記錄決定。如果沒有，請填寫 N/A
+        elicit: true
+      - id: changelog
+        title: 變更記錄
+        type: table
+        columns: [日期, 版本, 說明, 作者]
+        instruction: 追蹤文件版本和變更
+
+  - id: high-level-architecture
+    title: 高階架構
+    instruction: |
+      本節包含多個建立遊戲架構基礎的子節。請一次呈現所有子節。
+    elicit: true
+    sections:
+      - id: technical-summary
+        title: 技術摘要
+        instruction: |
+          提供簡短的段落 (3-5 句) 概述：
+          - 遊戲的整體架構風格 (以元件為基礎的 Unity 架構)
+          - 關鍵遊戲系統及其關係
+          - 主要技術選擇 (Unity、C#、目標平台)
+          - 使用的核心架構模式 (MonoBehaviour 元件、ScriptableObjects、Unity 事件)
+          - 回溯參考 GDD 目標以及此架構如何支援它們
+      - id: high-level-overview
+        title: 高階總覽
+        instruction: |
+          根據 GDD 的技術假設部分，描述：
+
+          1. 主要架構風格 (具有 MonoBehaviour 的以元件為基礎的 Unity 架構)
+          2. GDD 的儲存庫結構決策 (單一 Unity 專案 vs 多個專案)
+          3. 遊戲系統架構 (模組化系統、管理器單例、資料驅動設計)
+          4. 主要玩家互動流程和核心遊戲循環
+          5. 關鍵架構決策及其理由 (渲染管線、輸入系統、物理)
+      - id: project-diagram
+        title: 高階專案圖
+        type: mermaid
+        mermaid_type: graph
+        instruction: |
+          建立一個視覺化高階遊戲架構的 Mermaid 圖。考量：
+          - 核心遊戲系統 (輸入、物理、渲染、音訊、UI)
+          - 遊戲管理器及其職責
+          - 系統之間的資料流
+          - 外部整合 (平台服務、分析)
+          - 玩家互動點
+
+      - id: architectural-patterns
+        title: 架構與設計模式
+        instruction: |
+          列出將指導遊戲架構的關鍵高階模式。對於每個模式：
+
+          1. 如果存在多個選項，請呈現 2-3 個可行的選項
+          2. 提供您附有明確理由的建議
+          3. 在最終確定前取得使用者確認
+          4. 這些模式應與 GDD 的技術假設和專案目標保持一致
+
+          要考量的常見 Unity 模式：
+          - 元件模式 (MonoBehaviour 組合、ScriptableObject 資料)
+          - 遊戲管理模式 (單例管理器、事件系統、狀態機)
+          - 資料模式 (ScriptableObject 組態、儲存/載入系統)
+          - Unity 特定模式 (物件池、協程、Unity 事件)
+        template: "- **{{pattern_name}}:** {{pattern_description}} - _理由:_ {{rationale}}"
+        examples:
+          - "**以元件為基礎的架構：** 使用 MonoBehaviour 元件處理遊戲邏輯 - _理由:_ 與 Unity 的設計理念一致，並啟用可重複使用、可測試的遊戲系統"
+          - "**ScriptableObject 資料：** 使用 ScriptableObjects 進行遊戲組態 - _理由:_ 啟用資料驅動設計和輕鬆平衡，無需變更程式碼"
+          - "**事件驅動通訊：** 使用 Unity 事件和 C# 事件進行系統解耦 - _理由:_ 支援模組化架構和更容易的測試"
+
+  - id: tech-stack
+    title: 技術堆疊
+    instruction: |
+      這是 Unity 遊戲的最終技術選擇部分。與使用者合作以最終確定所有選擇：
+
+      1. 檢閱 GDD 技術假設和來自 {root}/data/technical-preferences.yaml 或附加的 technical-preferences 的任何偏好
+      2. 對於每個類別，呈現 2-3 個具有優缺點的可行選項
+      3. 根據專案需求提出明確的建議
+      4. 取得每個選擇的明確使用者核准
+      5. 記錄確切的版本 (避免「最新」- 固定特定版本)
+      6. 此表格是單一的事實來源 - 所有其他文件都必須參考這些選擇
+
+      要最終確定的關鍵決策 - 在顯示表格之前，請確保您了解或詢問使用者：
+
+      - Unity 版本和渲染管線
+      - 目標平台及其特定需求
+      - Unity Package Manager 套件和版本
+      - 第三方資產或框架
+      - 平台 SDK 和服務
+      - 建置和部署工具
+
+      在呈現表格時，請確保使用者了解此部分選擇的重要性，也應尋找任何差距或與任何內容的分歧，如果不清楚為何清單中有某些內容，請要求釐清，並立即引出回饋。
+    elicit: true
+    sections:
+      - id: platform-infrastructure
+        title: 平台基礎設施
+        template: |
+          - **目標平台：** {{target_platforms}}
+          - **主要平台：** {{primary_platform}}
+          - **平台服務：** {{platform_services_list}}
+          - **發行通路：** {{distribution_channels}}
+      - id: technology-stack-table
+        title: 技術堆疊表
+        type: table
+        columns: [類別, 技術, 版本, 目的, 理由]
+        instruction: 使用所有相關的 Unity 技術填入技術堆疊表
+        examples:
+          - "| **遊戲引擎** | Unity | 2022.3.21f1 | 核心遊戲開發平台 | 最新 LTS 版本、穩定的 2D 工具、全面的套件生態系統 |"
+          - "| **語言** | C# | 10.0 | 主要腳本語言 | Unity 的原生語言、強型別、出色的工具 |"
+          - "| **渲染管線** | 通用渲染管線 (URP) | 14.0.10 | 2D/3D 渲染 | 針對行動裝置進行了最佳化、出色的 2D 功能、未來性 |"
+          - "| **輸入系統** | Unity 輸入系統 | 1.7.0 | 跨平台輸入處理 | 現代輸入系統、支援多種裝置、可重新綁定的控制項 |"
+          - "| **物理** | Unity 2D 物理 | 內建 | 2D 碰撞和物理 | 整合的 Box2D，針對 2D 遊戲進行了最佳化 |"
+          - "| **音訊** | Unity 音訊 | 內建 | 音訊播放和混音 | 內建音訊系統，支援混音器 |"
+          - "| **測試** | Unity 測試框架 | 1.1.33 | 單元和整合測試 | 基於 NUnit 的內建測試框架 |"
+
+  - id: data-models
+    title: 遊戲資料模型
+    instruction: |
+      使用 Unity 的 ScriptableObject 系統定義核心遊戲資料模型/實體：
+
+      1. 檢閱 GDD 需求並識別關鍵遊戲實體
+      2. 對於每個模型，解釋其目的和關係
+      3. 包含適合 Unity/C# 的關鍵屬性和資料類型
+      4. 使用 ScriptableObject 參考顯示模型之間的關係
+      5. 與使用者討論設計決策
+
+      在進入特定實作之前，建立一個清晰的概念模型。
+    elicit: true
+    repeatable: true
+    sections:
+      - id: model
+        title: "{{model_name}}"
+        template: |
+          **目的：** {{model_purpose}}
+
+          **關鍵屬性：**
+          - {{attribute_1}}: {{type_1}} - {{description_1}}
+          - {{attribute_2}}: {{type_2}} - {{description_2}}
+
+          **關係：**
+          - {{relationship_1}}
+          - {{relationship_2}}
+
+          **ScriptableObject 實作：**
+          - 建立為 `[CreateAssetMenu]` ScriptableObject
+          - 儲存在 `Assets/_Project/Data/{{ModelName}}/`
+
+  - id: components
+    title: 遊戲系統與元件
+    instruction: |
+      根據上述的架構模式、技術堆疊和資料模型：
+
+      1. 識別主要遊戲系統及其職責
+      2. 考量 Unity 的以元件為基礎的架構與 MonoBehaviour
+      3. 使用 Unity 事件或 C# 事件定義系統之間的清晰介面
+      4. 對於每個系統，指定：
+      - 主要職責和核心功能
+      - 關鍵 MonoBehaviour 元件和 ScriptableObjects
+      - 對其他系統的相依性
+      - Unity 特定的實作細節 (生命週期方法、協程等)
+
+      5. 在有幫助時使用 Unity 術語建立系統圖
+    elicit: true
+    sections:
+      - id: system-list
+        repeatable: true
+        title: "{{system_name}} 系統"
+        template: |
+          **職責：** {{system_description}}
+
+          **關鍵元件：**
+          - {{component_1}} (MonoBehaviour)
+          - {{component_2}} (ScriptableObject)
+          - {{component_3}} (管理器/控制器)
+
+          **Unity 實作細節：**
+          - 生命週期：{{lifecycle_methods}}
+          - 事件：{{unity_events_used}}
+          - 相依性：{{system_dependencies}}
+
+          **要建立的檔案：**
+          - `Assets/_Project/Scripts/{{SystemName}}/{{MainScript}}.cs`
+          - `Assets/_Project/Prefabs/{{SystemName}}/{{MainPrefab}}.prefab`
+      - id: component-diagrams
+        title: 系統互動圖
+        type: mermaid
+        instruction: |
+          建立 Mermaid 圖以視覺化遊戲系統關係。選項：
+          - 高階檢視的系統架構圖
+          - 詳細關係的元件互動圖
+          - 複雜遊戲循環的循序圖 (更新、FixedUpdate 流程)
+          選擇最適合清晰度和 Unity 特定理解的圖
+
+  - id: gameplay-systems
+    title: 遊戲系統架構
+    instruction: |
+      定義驅動玩家體驗的核心遊戲系統。專注於遊戲特定的邏輯和機制。
+    elicit: true
+    sections:
+      - id: gameplay-overview
+        title: 遊戲系統總覽
+        template: |
+          **核心遊戲循環：** {{core_game_loop_description}}
+
+          **玩家動作：** {{primary_player_actions}}
+
+          **遊戲狀態流程：** {{game_state_transitions}}
+      - id: gameplay-components
+        title: 遊戲元件架構
+        template: |
+          **玩家控制器元件：**
+          - {{player_controller_components}}
+
+          **遊戲邏輯元件：**
+          - {{game_logic_components}}
+
+          **互動系統：**
+          - {{interaction_system_components}}
+
+  - id: component-architecture
+    title: 元件架構細節
+    instruction: |
+      定義遊戲的詳細 Unity 元件架構模式和慣例。
+    elicit: true
+    sections:
+      - id: monobehaviour-patterns
+        title: MonoBehaviour 模式
+        template: |
+          **元件組合：** {{component_composition_approach}}
+
+          **生命週期管理：** {{lifecycle_management_patterns}}
+
+          **元件通訊：** {{component_communication_methods}}
+      - id: scriptableobject-usage
+        title: ScriptableObject 架構
+        template: |
+          **資料架構：** {{scriptableobject_data_patterns}}
+
+          **組態管理：** {{config_scriptableobject_usage}}
+
+          **執行階段資料：** {{runtime_scriptableobject_patterns}}
+
+  - id: physics-config
+    title: 物理組態
+    instruction: |
+      定義遊戲的 Unity 2D 物理設定和組態。
+    elicit: true
+    sections:
+      - id: physics-settings
+        title: 物理設定
+        template: |
+          **物理 2D 設定：** {{physics_2d_configuration}}
+
+          **碰撞層：** {{collision_layer_matrix}}
+
+          **物理材質：** {{physics_materials_setup}}
+      - id: rigidbody-patterns
+        title: Rigidbody 模式
+        template: |
+          **玩家物理：** {{player_rigidbody_setup}}
+
+          **物件物理：** {{object_physics_patterns}}
+
+          **效能最佳化：** {{physics_optimization_strategies}}
+
+  - id: input-system
+    title: 輸入系統架構
+    instruction: |
+      使用 Unity 的輸入系統套件定義輸入處理。
+    elicit: true
+    sections:
+      - id: input-actions
+        title: 輸入動作組態
+        template: |
+          **輸入動作資產：** {{input_action_asset_structure}}
+
+          **動作對應：** {{input_action_maps}}
+
+          **控制方案：** {{control_schemes_definition}}
+      - id: input-handling
+        title: 輸入處理模式
+        template: |
+          **玩家輸入：** {{player_input_component_usage}}
+
+          **UI 輸入：** {{ui_input_handling_patterns}}
+
+          **輸入驗證：** {{input_validation_strategies}}
+
+  - id: state-machines
+    title: 狀態機架構
+    instruction: |
+      定義遊戲狀態、玩家狀態和 AI 行為的狀態機模式。
+    elicit: true
+    sections:
+      - id: game-state-machine
+        title: 遊戲狀態機
+        template: |
+          **遊戲狀態：** {{game_state_definitions}}
+
+          **狀態轉換：** {{game_state_transition_rules}}
+
+          **狀態管理：** {{game_state_manager_implementation}}
+      - id: entity-state-machines
+        title: 實體狀態機
+        template: |
+          **玩家狀態：** {{player_state_machine_design}}
+
+          **AI 行為狀態：** {{ai_state_machine_patterns}}
+
+          **物件狀態：** {{object_state_management}}
+
+  - id: ui-architecture
+    title: UI 架構
+    instruction: |
+      使用 UGUI 或 UI Toolkit 定義 Unity UI 系統架構。
+    elicit: true
+    sections:
+      - id: ui-system-choice
+        title: UI 系統選擇
+        template: |
+          **UI 框架：** {{ui_framework_choice}} (UGUI/UI Toolkit)
+
+          **UI 縮放：** {{ui_scaling_strategy}}
+
+          **畫布設定：** {{canvas_configuration}}
+      - id: ui-navigation
+        title: UI 導覽系統
+        template: |
+          **畫面管理：** {{screen_management_system}}
+
+          **導覽流程：** {{ui_navigation_patterns}}
+
+          **返回按鈕處理：** {{back_button_implementation}}
+
+  - id: ui-components
+    title: UI 元件系統
+    instruction: |
+      定義可重複使用的 UI 元件及其導入模式。
+    elicit: true
+    sections:
+      - id: ui-component-library
+        title: UI 元件庫
+        template: |
+          **基礎元件：** {{base_ui_components}}
+
+          **自訂元件：** {{custom_ui_components}}
+
+          **元件預製件：** {{ui_prefab_organization}}
+      - id: ui-data-binding
+        title: UI 資料綁定
+        template: |
+          **資料綁定模式：** {{ui_data_binding_approach}}
+
+          **UI 事件：** {{ui_event_system}}
+
+          **檢視模型模式：** {{ui_viewmodel_implementation}}
+
+  - id: ui-state-management
+    title: UI 狀態管理
+    instruction: |
+      定義如何在整個遊戲中管理 UI 狀態。
+    elicit: true
+    sections:
+      - id: ui-state-patterns
+        title: UI 狀態模式
+        template: |
+          **狀態持續性：** {{ui_state_persistence}}
+
+          **畫面狀態：** {{screen_state_management}}
+
+          **UI 組態：** {{ui_configuration_management}}
+
+  - id: scene-management
+    title: 場景管理架構
+    instruction: |
+      定義場景載入、卸載和轉換策略。
+    elicit: true
+    sections:
+      - id: scene-structure
+        title: 場景結構
+        template: |
+          **場景組織：** {{scene_organization_strategy}}
+
+          **場景階層：** {{scene_hierarchy_patterns}}
+
+          **持續性場景：** {{persistent_scene_usage}}
+      - id: scene-loading
+        title: 場景載入系統
+        template: |
+          **載入策略：** {{scene_loading_patterns}}
+
+          **非同步載入：** {{async_scene_loading_implementation}}
+
+          **載入畫面：** {{loading_screen_management}}
+
+  - id: data-persistence
+    title: 資料持續性架構
+    instruction: |
+      定義儲存系統和資料持續性策略。
+    elicit: true
+    sections:
+      - id: save-data-structure
+        title: 儲存資料結構
+        template: |
+          **儲存資料模型：** {{save_data_model_design}}
+
+          **序列化格式：** {{serialization_format_choice}}
+
+          **資料驗證：** {{save_data_validation}}
+      - id: persistence-strategy
+        title: 持續性策略
+        template: |
+          **儲存觸發器：** {{save_trigger_events}}
+
+          **自動儲存：** {{auto_save_implementation}}
+
+          **雲端儲存：** {{cloud_save_integration}}
+
+  - id: save-system
+    title: 儲存系統實作
+    instruction: |
+      定義詳細的儲存系統實作模式。
+    elicit: true
+    sections:
+      - id: save-load-api
+        title: 儲存/載入 API
+        template: |
+          **儲存介面：** {{save_interface_design}}
+
+          **載入介面：** {{load_interface_design}}
+
+          **錯誤處理：** {{save_load_error_handling}}
+      - id: save-file-management
+        title: 儲存檔案管理
+        template: |
+          **檔案結構：** {{save_file_structure}}
+
+          **備份策略：** {{save_backup_strategy}}
+
+          **遷移：** {{save_data_migration_strategy}}
+
+  - id: analytics-integration
+    title: 分析整合
+    instruction: |
+      定義分析追蹤和整合模式。
+    condition: 遊戲需要分析追蹤
+    elicit: true
+    sections:
+      - id: analytics-events
+        title: 分析事件設計
+        template: |
+          **事件類別：** {{analytics_event_categories}}
+
+          **自訂事件：** {{custom_analytics_events}}
+
+          **玩家進度：** {{progression_analytics}}
+      - id: analytics-implementation
+        title: 分析實作
+        template: |
+          **分析 SDK：** {{analytics_sdk_choice}}
+
+          **事件追蹤：** {{event_tracking_patterns}}
+
+          **隱私權合規性：** {{analytics_privacy_considerations}}
+
+  - id: multiplayer-architecture
+    title: 多人遊戲架構
+    instruction: |
+      如果適用，請定義多人遊戲系統架構。
+    condition: 遊戲包含多人遊戲功能
+    elicit: true
+    sections:
+      - id: networking-approach
+        title: 網路方法
+        template: |
+          **網路解決方案：** {{networking_solution_choice}}
+
+          **架構模式：** {{multiplayer_architecture_pattern}}
+
+          **同步：** {{state_synchronization_strategy}}
+      - id: multiplayer-systems
+        title: 多人遊戲系統元件
+        template: |
+          **用戶端元件：** {{multiplayer_client_components}}
+
+          **伺服器元件：** {{multiplayer_server_components}}
+
+          **網路訊息：** {{network_message_design}}
+
+  - id: rendering-pipeline
+    title: 渲染管線組態
+    instruction: |
+      定義 Unity 渲染管線設定和最佳化。
+    elicit: true
+    sections:
+      - id: render-pipeline-setup
+        title: 渲染管線設定
+        template: |
+          **管線選擇：** {{render_pipeline_choice}} (URP/內建)
+
+          **管線資產：** {{render_pipeline_asset_config}}
+
+          **品質設定：** {{quality_settings_configuration}}
+      - id: rendering-optimization
+        title: 渲染最佳化
+        template: |
+          **批次處理策略：** {{sprite_batching_optimization}}
+
+          **繪製呼叫最佳化：** {{draw_call_reduction_strategies}}
+
+          **紋理最佳化：** {{texture_optimization_settings}}
+
+  - id: shader-guidelines
+    title: 著色器指南
+    instruction: |
+      定義著色器用法和自訂著色器指南。
+    elicit: true
+    sections:
+      - id: shader-usage
+        title: 著色器用法模式
+        template: |
+          **內建著色器：** {{builtin_shader_usage}}
+
+          **自訂著色器：** {{custom_shader_requirements}}
+
+          **著色器變體：** {{shader_variant_management}}
+      - id: shader-performance
+        title: 著色器效能指南
+        template: |
+          **行動裝置最佳化：** {{mobile_shader_optimization}}
+
+          **效能預算：** {{shader_performance_budgets}}
+
+          **分析指南：** {{shader_profiling_approach}}
+
+  - id: sprite-management
+    title: 精靈管理
+    instruction: |
+      定義精靈資產管理和最佳化策略。
+    elicit: true
+    sections:
+      - id: sprite-organization
+        title: 精靈組織
+        template: |
+          **圖集策略：** {{sprite_atlas_organization}}
+
+          **精靈命名：** {{sprite_naming_conventions}}
+
+          **匯入設定：** {{sprite_import_settings}}
+      - id: sprite-optimization
+        title: 精靈最佳化
+        template: |
+          **壓縮設定：** {{sprite_compression_settings}}
+
+          **解析度策略：** {{sprite_resolution_strategy}}
+
+          **記憶體最佳化：** {{sprite_memory_optimization}}
+
+  - id: particle-systems
+    title: 粒子系統架構
+    instruction: |
+      定義粒子系統用法和最佳化。
+    elicit: true
+    sections:
+      - id: particle-design
+        title: 粒子系統設計
+        template: |
+          **效果類別：** {{particle_effect_categories}}
+
+          **預製件組織：** {{particle_prefab_organization}}
+
+          **池化策略：** {{particle_pooling_implementation}}
+      - id: particle-performance
+        title: 粒子效能
+        template: |
+          **效能預算：** {{particle_performance_budgets}}
+
+          **行動裝置最佳化：** {{particle_mobile_optimization}}
+
+          **LOD 策略：** {{particle_lod_implementation}}
+
+  - id: audio-architecture
+    title: 音訊架構
+    instruction: |
+      定義音訊系統架構和實作。
+    elicit: true
+    sections:
+      - id: audio-system-design
+        title: 音訊系統設計
+        template: |
+          **音訊管理器：** {{audio_manager_implementation}}
+
+          **音訊來源：** {{audio_source_management}}
+
+          **3D 音訊：** {{spatial_audio_implementation}}
+      - id: audio-categories
+        title: 音訊類別
+        template: |
+          **音樂系統：** {{music_system_architecture}}
+
+          **音效：** {{sfx_system_design}}
+
+          **語音/對話：** {{dialog_system_implementation}}
+
+  - id: audio-mixing
+    title: 音訊混音組態
+    instruction: |
+      定義 Unity Audio Mixer 設定和組態。
+    elicit: true
+    sections:
+      - id: mixer-setup
+        title: 混音器設定
+        template: |
+          **混音器群組：** {{audio_mixer_group_structure}}
+
+          **效果鏈：** {{audio_effects_configuration}}
+
+          **快照系統：** {{audio_snapshot_usage}}
+      - id: dynamic-mixing
+        title: 動態音訊混音
+        template: |
+          **音量控制：** {{volume_control_implementation}}
+
+          **動態範圍：** {{dynamic_range_management}}
+
+          **平台最佳化：** {{platform_audio_optimization}}
+
+  - id: sound-banks
+    title: 音效庫管理
+    instruction: |
+      定義音效資產組織和載入策略。
+    elicit: true
+    sections:
+      - id: sound-organization
+        title: 音效資產組織
+        template: |
+          **庫結構：** {{sound_bank_organization}}
+
+          **載入策略：** {{audio_loading_patterns}}
+
+          **記憶體管理：** {{audio_memory_management}}
+      - id: sound-streaming
+        title: 音訊串流
+        template: |
+          **串流策略：** {{audio_streaming_implementation}}
+
+          **壓縮設定：** {{audio_compression_settings}}
+
+          **平台考量：** {{platform_audio_considerations}}
+
+  - id: unity-conventions
+    title: Unity 開發慣例
+    instruction: |
+      定義 Unity 特定的開發慣例和最佳實務。
+    elicit: true
+    sections:
+      - id: unity-best-practices
+        title: Unity 最佳實務
+        template: |
+          **元件設計：** {{unity_component_best_practices}}
+
+          **效能指南：** {{unity_performance_guidelines}}
+
+          **記憶體管理：** {{unity_memory_best_practices}}
+      - id: unity-workflow
+        title: Unity 工作流程慣例
+        template: |
+          **場景工作流程：** {{scene_workflow_conventions}}
+
+          **預製件工作流程：** {{prefab_workflow_conventions}}
+
+          **資產工作流程：** {{asset_workflow_conventions}}
+
+  - id: external-integrations
+    title: 外部整合
+    condition: 遊戲需要外部服務整合
+    instruction: |
+      對於遊戲所需的每個外部服務整合：
+
+      1. 根據 GDD 需求和平台需求識別所需服務
+      2. 如果文件 URL 未知，請向使用者詢問具體資訊
+      3. 記錄驗證方法和 Unity 特定的整合方法
+      4. 列出將使用的特定 API
+      5. 注意任何平台特定的 SDK 或 Unity 套件需求
+
+      如果不需要外部整合，請明確說明並跳過此部分。
+    elicit: true
+    repeatable: true
+    sections:
+      - id: integration
+        title: "{{service_name}} 整合"
+        template: |
+          - **目的：** {{service_purpose}}
+          - **文件：** {{service_docs_url}}
+          - **Unity 套件：** {{unity_package_name}} {{version}}
+          - **平台 SDK：** {{platform_sdk_requirements}}
+          - **驗證：** {{auth_method}}
+
+          **使用的主要功能：**
+          - {{feature_1}} - {{feature_purpose}}
+          - {{feature_2}} - {{feature_purpose}}
+
+          **Unity 實作說明：** {{unity_integration_details}}
+
+  - id: core-workflows
+    title: 核心遊戲工作流程
+    type: mermaid
+    mermaid_type: sequence
+    instruction: |
+      使用循序圖說明關鍵遊戲工作流程：
+
+      1. 識別 GDD 中的關鍵玩家旅程 (遊戲循環、關卡進度等)
+      2. 顯示系統互動，包括 Unity 生命週期方法
+      3. 包含錯誤處理路徑和狀態轉換
+      4. 記錄非同步操作 (場景載入、資產載入)
+      5. 視需要建立高階遊戲流程和詳細系統互動圖
+
+      專注於釐清 Unity 特定架構決策或複雜系統互動的工作流程。
+    elicit: true
+
+  - id: unity-project-structure
+    title: Unity 專案結構
+    type: code
+    language: plaintext
+    instruction: |
+      建立一個反映下列內容的 Unity 專案資料夾結構：
+
+      1. 2D 遊戲組織的 Unity 最佳實務
+      2. 所選的渲染管線和套件
+      3. 上述系統的元件組織
+      4. 遊戲資產的明確關注點分離
+      5. Unity 測試框架的測試結構
+      6. 平台特定的資產組織
+
+      遵循 Unity 命名慣例和資料夾組織標準。
+    elicit: true
+    examples:
+      - |
+        ProjectName/
+        ├── Assets/
+        │   └── _Project/                   # 主要專案資料夾
+        │       ├── Scenes/                 # 遊戲場景
+        │       │   ├── Gameplay/           # 關卡場景
+        │       │   ├── UI/                 # 僅 UI 場景
+        │       │   └── Loading/            # 載入場景
+        │       ├── Scripts/                # C# 腳本
+        │       │   ├── Core/               # 核心系統
+        │       │   ├── Gameplay/           # 遊戲機制
+        │       │   ├── UI/                 # UI 控制器
+        │       │   └── Data/               # ScriptableObjects
+        │       ├── Prefabs/                # 可重複使用的遊戲物件
+        │       │   ├── Characters/         # 玩家、敵人
+        │       │   ├── Environment/        # 關卡元素
+        │       │   └── UI/                 # UI 預製件
+        │       ├── Art/                    # 視覺資產
+        │       │   ├── Sprites/            # 2D 精靈
+        │       │   ├── Materials/          # Unity 材質
+        │       │   └── Shaders/            # 自訂著色器
+        │       ├── Audio/                  # 音訊資產
+        │       │   ├── Music/              # 背景音樂
+        │       │   ├── SFX/                # 音效
+        │       │   └── Mixers/             # 音訊混音器
+        │       ├── Data/                   # 遊戲資料
+        │       │   ├── Settings/           # 遊戲設定
+        │       │   └── Balance/            # 平衡資料
+        │       └── Tests/                  # Unity 測試
+        │           ├── EditMode/           # 編輯模式測試
+        │           └── PlayMode/           # 播放模式測試
+        ├── Packages/                       # 套件管理器
+        │   └── manifest.json               # 套件相依性
+        └── ProjectSettings/                # Unity 專案設定
+
+  - id: infrastructure-deployment
+    title: 基礎設施與部署
+    instruction: |
+      定義 Unity 建置和部署架構：
+
+      1. 使用 Unity 的建置系統和任何其他工具
+      2. 選擇適合目標平台的部署策略
+      3. 定義環境 (開發、預備、生產建置)
+      4. 建立版本控制和建置管線實務
+      5. 考量平台特定的需求和商店提交
+
+      取得使用者對 Unity 專案的建置偏好和 CI/CD 工具選擇的輸入。
+    elicit: true
+    sections:
+      - id: unity-build-configuration
+        title: Unity 建置組態
+        template: |
+          - **Unity 版本：** {{unity_version}} LTS
+          - **建置管線：** {{build_pipeline_type}}
+          - **Addressables：** {{addressables_usage}}
+          - **Asset Bundles：** {{asset_bundle_strategy}}
+      - id: deployment-strategy
+        title: 部署策略
+        template: |
+          - **建置自動化：** {{build_automation_tool}}
+          - **版本控制：** {{version_control_integration}}
+          - **發行通路：** {{distribution_platforms}}
+      - id: environments
+        title: 建置環境
+        repeatable: true
+        template: "- **{{env_name}}:** {{env_purpose}} - {{platform_settings}}"
+      - id: platform-specific-builds
+        title: 平台特定的建置設定
+        type: code
+        language: text
+        template: "{{platform_build_configurations}}"
+
+  - id: coding-standards
+    title: 編碼標準
+    instruction: |
+      這些標準對於在 Unity 遊戲開發中工作的 AI 代理程式是強制性的。與使用者合作，僅定義防止不良 Unity 程式碼所需的關鍵規則。解釋：
+
+      1. 此部分直接控制 AI 開發人員的行為
+      2. 保持最小化 - 假設 AI 了解一般的 C# 和 Unity 最佳實務
+      3. 專注於專案特定的 Unity 慣例和陷阱
+      4. 過於詳細的標準會膨脹內容並減慢開發速度
+      5. 標準將提取到單獨的檔案中供開發代理程式使用
+
+      對於每個標準，取得明確的使用者確認，確認其為必要。
+    elicit: true
+    sections:
+      - id: core-standards
+        title: 核心標準
+        template: |
+          - **Unity 版本：** {{unity_version}} LTS
+          - **C# 語言版本：** {{csharp_version}}
+          - **程式碼風格：** Microsoft C# 慣例 + Unity 命名
+          - **測試框架：** Unity 測試框架 (基於 NUnit)
+      - id: unity-naming-conventions
+        title: Unity 命名慣例
+        type: table
+        columns: [元素, 慣例, 範例]
+        instruction: 僅在偏離 Unity 預設值時包含
+        examples:
+          - "| MonoBehaviour | PascalCase + 元件後綴 | PlayerController, HealthSystem |"
+          - "| ScriptableObject | PascalCase + 資料/組態後綴 | PlayerData, GameConfig |"
+          - "| 預製件 | PascalCase 描述性 | PlayerCharacter, EnvironmentTile |"
+      - id: critical-rules
+        title: 關鍵 Unity 規則
+        instruction: |
+          僅列出 AI 可能違反的規則或 Unity 特定的需求。範例：
+          - "一律在 Awake() 或 Start() 中快取 GetComponent 呼叫"
+          - "對需要偵測器存取權的私有欄位使用 [SerializeField]"
+          - "對偵測器可指派的回呼偏好使用 UnityEvents 而非 C# 事件"
+          - "切勿在 Update、FixedUpdate 或 LateUpdate 中呼叫 GameObject.Find()"
+
+          避免明顯的規則，例如「遵循 SOLID 原則」或「最佳化效能」
+        repeatable: true
+        template: "- **{{rule_name}}:** {{rule_description}}"
+      - id: unity-specifics
+        title: Unity 特定的指南
+        condition: 需要關鍵的 Unity 特定規則
+        instruction: 僅在對於防止 AI 在 Unity API 方面犯錯至關重要時新增。大多數團隊不需要此部分。
+        sections:
+          - id: unity-lifecycle
+            title: Unity 生命週期規則
+            repeatable: true
+            template: "- **{{lifecycle_method}}:** {{usage_rule}}"
+
+  - id: test-strategy
+    title: 測試策略與標準
+    instruction: |
+      與使用者合作定義全面的 Unity 測試策略：
+
+      1. 使用 Unity 測試框架進行編輯模式和播放模式測試
+      2. 決定測試驅動開發 vs 測試後方法
+      3. 定義 Unity 專案的測試組織和命名
+      4. 建立遊戲邏輯的涵蓋範圍目標
+      5. 決定整合測試基礎設施 (基於場景的測試)
+      6. 規劃測試資料和模擬外部相依性
+
+      注意：基本資訊會進入開發代理程式的編碼標準。此詳細部分用於全面的測試策略。
+    elicit: true
+    sections:
+      - id: testing-philosophy
+        title: 測試理念
+        template: |
+          - **方法：** {{test_approach}}
+          - **涵蓋範圍目標：** {{coverage_targets}}
+          - **測試分佈：** {{edit_mode_vs_play_mode_split}}
+      - id: unity-test-types
+        title: Unity 測試類型與組織
+        sections:
+          - id: edit-mode-tests
+            title: 編輯模式測試
+            template: |
+              - **框架：** Unity 測試框架 (編輯模式)
+              - **檔案慣例：** {{edit_mode_test_naming}}
+              - **位置：** `Assets/_Project/Tests/EditMode/`
+              - **目的：** 無需 Unity 執行階段的 C# 邏輯測試
+              - **涵蓋範圍需求：** {{edit_mode_coverage}}
+
+              **AI 代理程式需求：**
+              - 測試 ScriptableObject 資料驗證
+              - 測試公用程式類別和靜態方法
+              - 測試序列化/反序列化邏輯
+              - 必要時模擬 Unity API
+          - id: play-mode-tests
+            title: 播放模式測試
+            template: |
+              - **框架：** Unity 測試框架 (播放模式)
+              - **位置：** `Assets/_Project/Tests/PlayMode/`
+              - **目的：** 與 Unity 執行階段的整合測試
+              - **測試場景：** {{test_scene_requirements}}
+              - **涵蓋範圍需求：** {{play_mode_coverage}}
+
+              **AI 代理程式需求：**
+              - 測試 MonoBehaviour 元件互動
+              - 測試場景載入和 GameObject 生命週期
+              - 測試物理互動和碰撞系統
+              - 測試 UI 互動和事件系統
+      - id: test-data-management
+        title: 測試資料管理
+        template: |
+          - **策略：** {{test_data_approach}}
+          - **ScriptableObject 測試資料：** {{test_scriptableobject_location}}
+          - **測試場景範本：** {{test_scene_templates}}
+          - **清理策略：** {{cleanup_approach}}
+
+  - id: security
+    title: 安全性考量
+    instruction: |
+      定義 Unity 遊戲開發特定的安全性需求：
+
+      1. 專注於 Unity 特定的安全性疑慮
+      2. 考量平台商店需求
+      3. 處理儲存資料保護和防作弊措施
+      4. 定義多人遊戲的安全通訊模式
+      5. 這些規則直接影響 Unity 程式碼產生
+    elicit: true
+    sections:
+      - id: save-data-security
+        title: 儲存資料安全性
+        template: |
+          - **加密：** {{save_data_encryption_method}}
+          - **驗證：** {{save_data_validation_approach}}
+          - **防篡改：** {{anti_tampering_measures}}
+      - id: platform-security
+        title: 平台安全性需求
+        template: |
+          - **行動裝置權限：** {{mobile_permission_requirements}}
+          - **商店合規性：** {{platform_store_requirements}}
+          - **隱私權政策：** {{privacy_policy_requirements}}
+      - id: multiplayer-security
+        title: 多人遊戲安全性 (如果適用)
+        condition: 遊戲包含多人遊戲功能
+        template: |
+          - **用戶端驗證：** {{client_validation_rules}}
+          - **伺服器權威：** {{server_authority_approach}}
+          - **防作弊：** {{anti_cheat_measures}}
+
+  - id: checklist-results
+    title: 檢查清單結果報告
+    instruction: 在執行檢查清單之前，請提供輸出完整遊戲架構文件的選項。一旦使用者確認，請執行架構師檢查清單並在此處填入結果。
+
+  - id: next-steps
+    title: 後續步驟
+    instruction: |
+      完成遊戲架構後：
+
+      1. 與遊戲設計師和技術利害關係人一起檢閱
+      2. 使用遊戲開發者代理程式開始故事實作
+      3. 設定 Unity 專案結構和初始組態
+      4. 設定版本控制和建置管線
+
+      如果需要，請包含下一個代理程式的特定提示。
+    sections:
+      - id: developer-prompt
+        title: 遊戲開發者提示
+        instruction: |
+          建立一個簡短的提示，以交接給遊戲開發者進行故事實作。包含：
+          - 此遊戲架構文件的參考
+          - 此架構中的關鍵 Unity 特定需求
+          - 此處做出的任何 Unity 套件或組態決策
+          - 要求遵守已建立的編碼標準和模式

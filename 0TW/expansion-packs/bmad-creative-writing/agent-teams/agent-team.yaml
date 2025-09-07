@@ -1,0 +1,20 @@
+# <!-- Powered by BMAD™ Core -->
+bundle:
+  name: Creative Writing Team
+  icon: ✍️
+  description: 為小說、敘事設計和故事敘述專案提供完整的創意寫作團隊
+agents:
+  - plot-architect
+  - character-psychologist
+  - world-builder
+  - editor
+  - beta-reader
+  - dialog-specialist
+  - narrative-designer
+  - genre-specialist
+  - book-critic # newly added professional critic agent
+workflows:
+  - novel-writing
+  - screenplay-development
+  - short-story-creation
+  - series-planning

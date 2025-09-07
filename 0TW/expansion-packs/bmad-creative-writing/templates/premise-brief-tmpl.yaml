@@ -1,0 +1,78 @@
+# <!-- Powered by BMAD™ Core -->
+---
+template:
+  id: premise-brief-tmpl
+  name: 前提簡報
+  version: 1.0
+  description: 將一句話的想法擴展為帶有賭注的段落的一頁文件
+  output:
+    format: markdown
+    filename: "{{title}}-premise.md"
+
+workflow:
+  elicitation: true
+  allow_skip: false
+
+sections:
+  - id: one_sentence
+    title: 一句話摘要
+    instruction: |
+      建立一個引人入勝的一句話摘要，其中包含：
+      - 主角
+      - 中心衝突
+      - 賭注
+      範例：「當 [煽動事件] 發生時，[主角] 必須 [目標]，否則 [賭注]。"
+    elicit: true
+
+  - id: expanded_paragraph
+    title: 擴展段落
+    instruction: |
+      將前提擴展為一個完整的段落 (5-7 句)，包括：
+      - 設定和世界背景
+      - 主角介紹
+      - 煽動事件
+      - 中心衝突
+      - 賭注和緊迫性
+      - 解決路徑的暗示
+    elicit: true
+
+  - id: protagonist
+    title: 主角設定
+    instruction: |
+      定義主角：
+      - 姓名和角色
+      - 核心渴望/目標
+      - 內心衝突
+      - 他們的獨特之處
+      - 讀者為何會關心
+    elicit: true
+
+  - id: antagonist
+    title: 反派/對手
+    instruction: |
+      定義對立力量：
+      - 對立的性質 (個人、社會、自然、自我)
+      - 反派的目標
+      - 他們為何反對主角
+      - 他們的力量/優勢
+    elicit: true
+
+  - id: stakes
+    title: 賭注
+    instruction: |
+      釐清風險：
+      - 主角的個人賭注
+      - 更廣泛的影響
+      - 時間壓力元素
+      - 失敗的後果
+    elicit: true
+
+  - id: unique_hook
+    title: 獨特懸念
+    instruction: |
+      是什麼讓這個故事與眾不同：
+      - 新穎的角度或轉折
+      - 獨特的世界元素
+      - 意想不到的角色面向
+      - 類型融合元素
+    elicit: true

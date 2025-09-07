@@ -1,0 +1,184 @@
+workflow:
+  id: unity-game-dev-greenfield
+  name: 遊戲開發 - 綠地專案 (Unity)
+  description: >-
+    使用 Unity 和 C# 從概念到實作建立 2D 遊戲的專業工作流程。引導團隊完成遊戲概念開發、設計文件、技術架構和專業遊戲開發的故事驅動開發。
+  type: greenfield
+  project_types:
+    - indie-game
+    - mobile-game
+    - web-game
+    - educational-game
+    - prototype-game
+    - game-jam
+  full_game_sequence:
+    - agent: game-designer
+      creates: game-brief.md
+      optional_steps:
+        - brainstorming_session
+        - game_research_prompt
+        - player_research
+      notes: "從腦力激盪遊戲概念開始，然後建立綜合的遊戲簡報。儲存輸出：將最終的 game-brief.md 複製到您專案的 docs/design/ 資料夾。"
+    - agent: game-designer
+      creates: game-design-doc.md
+      requires: game-brief.md
+      optional_steps:
+        - competitive_analysis
+        - technical_research
+      notes: "使用 game-design-doc-tmpl 建立詳細的遊戲設計文件。定義所有遊戲機制、進度和技術需求。儲存輸出：將最終的 game-design-doc.md 複製到您專案的 docs/design/ 資料夾。"
+    - agent: game-designer
+      creates: level-design-doc.md
+      requires: game-design-doc.md
+      optional_steps:
+        - level_prototyping
+        - difficulty_analysis
+      notes: "使用 level-design-doc-tmpl 建立關卡設計框架。建立內容創作指南和效能需求。儲存輸出：將最終的 level-design-doc.md 複製到您專案的 docs/design/ 資料夾。"
+    - agent: solution-architect
+      creates: game-architecture.md
+      requires:
+        - game-design-doc.md
+        - level-design-doc.md
+      optional_steps:
+        - technical_research_prompt
+        - performance_analysis
+        - platform_research
+      notes: "使用 game-architecture-tmpl 建立綜合的技術架構。定義 Unity 系統、效能最佳化和程式碼結構。儲存輸出：將最終的 game-architecture.md 複製到您專案的 docs/architecture/ 資料夾。"
+    - agent: game-designer
+      validates: design_consistency
+      requires: all_design_documents
+      uses: game-design-checklist
+      notes: 驗證所有設計文件的一致性、完整性和可實作性。可能需要更新任何設計文件。
+    - agent: various
+      updates: flagged_design_documents
+      condition: design_validation_issues
+      notes: 如果設計驗證發現問題，請返回相關的代理程式進行修正並重新匯出更新後的文件至 docs/ 資料夾。
+  project_setup_guidance:
+    action: guide_game_project_structure
+    notes: 遵循遊戲架構文件設定 Unity 專案結構。建立 Assets/ 並包含 Scenes、Scripts、Prefabs 等子目錄。
+  workflow_end:
+    action: move_to_story_development
+    notes: 所有設計產出物皆已完成。開始故事驅動的開發階段。使用遊戲 Scrum Master 從設計文件建立實作故事。
+  prototype_sequence:
+    - step: prototype_scope
+      action: assess_prototype_complexity
+      notes: 首先，評估這是否需要完整的遊戲設計 (使用 full_game_sequence) 或可以是快速原型。
+    - agent: game-designer
+      creates: game-brief.md
+      optional_steps:
+        - quick_brainstorming
+        - concept_validation
+      notes: "為原型建立專注的遊戲簡報。強調核心機制和立即的可玩性。儲存輸出：將最終的 game-brief.md 複製到您專案的 docs/ 資料夾。"
+    - agent: game-designer
+      creates: prototype-design.md
+      uses: create-doc prototype-design OR create-game-story
+      requires: game-brief.md
+      notes: 建立最小的設計文件或直接跳到實作故事以進行快速原型製作。根據原型複雜性選擇。
+  prototype_workflow_end:
+    action: move_to_rapid_implementation
+    notes: 原型已定義。使用遊戲開發人員開始立即實作。首先專注於核心機制，然後根據遊戲測試進行迭代。
+  flow_diagram: |
+    ```mermaid
+    graph TD
+        A[開始：遊戲開發專案] --> B{專案範圍？}
+        B -->|完整遊戲/製作| C[遊戲設計師：game-brief.md]
+        B -->|原型/遊戲開發活動| D[遊戲設計師：專注的 game-brief.md]
+
+        C --> E[遊戲設計師：game-design-doc.md]
+        E --> F[遊戲設計師：level-design-doc.md]
+        F --> G[解決方案架構師：game-architecture.md]
+        G --> H[遊戲設計師：驗證設計一致性]
+        H --> I{設計驗證問題？}
+        I -->|是| J[返回相關代理程式進行修正]
+        I -->|否| K[設定遊戲專案結構]
+        J --> H
+        K --> L[進入故事開發階段]
+
+        D --> M[遊戲設計師：prototype-design.md]
+        M --> N[進入快速實作]
+
+        C -.-> C1[可選：腦力激盪]
+        C -.-> C2[可選：遊戲研究]
+        E -.-> E1[可選：競爭分析]
+        F -.-> F1[可選：關卡原型製作]
+        G -.-> G1[可選：技術研究]
+        D -.-> D1[可選：快速腦力激盪]
+
+        style L fill:#90EE90
+        style N fill:#90EE90
+        style C fill:#FFE4B5
+        style E fill:#FFE4B5
+        style F fill:#FFE4B5
+        style G fill:#FFE4B5
+        style D fill:#FFB6C1
+        style M fill:#FFB6C1
+    ```
+  decision_guidance:
+    use_full_sequence_when:
+      - 建置商業或生產遊戲
+      - 涉及多個團隊成員
+      - 複雜的遊戲系統 (3 個以上核心機制)
+      - 長期開發時程 (2 個月以上)
+      - 需要綜合文件以利團隊協調
+      - 針對多個平台
+      - 教育或企業遊戲專案
+    use_prototype_sequence_when:
+      - 遊戲開發活動或時間受限的開發
+      - 單人開發人員或非常小的團隊
+      - 實驗性或概念驗證遊戲
+      - 簡單的機制 (1-2 個核心系統)
+      - 快速驗證遊戲概念
+      - 學習專案或技術展示
+  handoff_prompts:
+    designer_to_gdd: 遊戲簡報已完成。將其儲存為專案中的 docs/design/game-brief.md，然後建立綜合的遊戲設計文件。
+    gdd_to_level: 遊戲設計文件已準備就緒。將其儲存為 docs/design/game-design-doc.md，然後建立關卡設計框架。
+    level_to_architect: 關卡設計已完成。將其儲存為 docs/design/level-design-doc.md，然後建立技術架構。
+    architect_review: 架構已完成。將其儲存為 docs/architecture/game-architecture.md。請驗證所有設計文件的一致性。
+    validation_issues: 設計驗證在 [文件] 中發現問題。請返回 [代理程式] 進行修正並重新儲存更新後的文件。
+    full_complete: 所有設計產出物皆已驗證並儲存。設定遊戲專案結構並進入故事開發階段。
+    prototype_designer_to_dev: 原型簡報已完成。將其儲存為 docs/game-brief.md，然後建立最小的設計或直接跳到實作故事。
+    prototype_complete: 原型已定義。開始快速實作，專注於核心機制和立即的可玩性。
+  story_development_guidance:
+    epic_breakdown:
+      - 核心遊戲系統" - 基本的遊戲機制和玩家控制
+      - 關卡內容" - 個別關卡、進度和內容實作
+      - 使用者介面" - 選單、抬頭顯示器、設定和玩家回饋系統
+      - 音訊整合" - 音樂、音效和音訊系統
+      - 效能最佳化" - 平台最佳化和技術完善
+      - 遊戲完善" - 視覺效果、動畫和最終的使用者體驗
+    story_creation_process:
+      - 使用遊戲 Scrum Master 建立詳細的實作故事
+      - 每個故事都應參考特定的 GDD 部分
+      - 包含效能需求 (穩定的影格率)
+      - 指定 Unity 實作細節 (元件、預製件、場景)
+      - 應用 game-story-dod-checklist 進行品質驗證
+      - 確保故事可立即由遊戲開發人員執行
+  game_development_best_practices:
+    performance_targets:
+      - 在整個開發過程中在目標裝置上維持穩定的影格率
+      - 每個遊戲系統的記憶體使用量在指定限制內
+      - 關卡載入時間低於 3 秒
+      - 流暢的動畫和回應靈敏的玩家控制
+    technical_standards:
+      - C# 最佳實務合規性
+      - 以元件為基礎的遊戲架構
+      - 效能關鍵物件的物件池
+      - 使用新的輸入系統進行跨平台輸入處理
+      - 全面的錯誤處理和優雅降級
+    playtesting_integration:
+      - 及早且頻繁地測試核心機制
+      - 透過指標和玩家回饋驗證遊戲平衡
+      - 根據實作發現進行設計迭代
+      - 記錄設計變更和理由
+  success_criteria:
+    design_phase_complete:
+      - 所有設計文件皆已建立並驗證
+      - 技術架構與遊戲設計需求一致
+      - 效能目標已定義且可達成
+      - 故事分解已準備好實作
+      - 專案結構已建立
+    implementation_readiness:
+      - 已為 Unity + C# 設定開發環境
+      - 已建立資產管線和建置系統
+      - 測試框架已就緒
+      - 團隊角色和職責已定義
+      - 已建立並準備好第一個實作故事

@@ -1,0 +1,484 @@
+template:
+  id: level-design-doc-template-v2
+  name: 關卡設計文件
+  version: 2.1
+  output:
+    format: markdown
+    filename: docs/level-design-document.md
+    title: "{{game_title}} 關卡設計文件"
+
+workflow:
+  mode: interactive
+
+sections:
+  - id: initial-setup
+    instruction: |
+      此範本會建立全面的關卡設計文件，以指導內容創作和技術實作。此文件應提供足夠的詳細資訊，以便開發人員建立關卡載入系統，並讓設計人員建立特定關卡。
+
+      如果有的話，請檢閱：遊戲設計文件 (GDD)、遊戲架構文件。此文件應與這些文件中定義的遊戲機制和技術系統保持一致。
+
+  - id: introduction
+    title: 簡介
+    instruction: 建立此遊戲的關卡設計目的和範圍
+    content: |
+      本文件定義了 {{game_title}} 的關卡設計框架，為建立引人入勝、平衡的關卡提供指南，以支援遊戲設計文件中定義的核心遊戲機制。
+
+      此框架確保所有關卡的一致性，同時在已建立的技術和設計限制內為創意關卡設計提供彈性。
+    sections:
+      - id: change-log
+        title: 變更記錄
+        instruction: 追蹤文件版本和變更
+        type: table
+        template: |
+          | 日期 | 版本 | 說明 | 作者 |
+          | :--- | :------ | :---------- | :----- |
+
+  - id: level-design-philosophy
+    title: 關卡設計理念
+    instruction: 根據遊戲的核心支柱和機制建立整體關卡設計方法。在呈現此部分後應用 `tasks#advanced-elicitation`。
+    sections:
+      - id: design-principles
+        title: 設計原則
+        instruction: 定義指導所有關卡設計決策的 3-5 個核心原則
+        type: numbered-list
+        template: |
+          **{{principle_name}}** - {{description}}
+      - id: player-experience-goals
+        title: 玩家體驗目標
+        instruction: 定義玩家在每個關卡類別中應感受到和學到什麼
+        template: |
+          **教學關卡：** {{experience_description}}
+          **標準關卡：** {{experience_description}}
+          **挑戰關卡：** {{experience_description}}
+          **頭目關卡：** {{experience_description}}
+      - id: level-flow-framework
+        title: 關卡流程框架
+        instruction: 定義關卡進度的標準結構
+        template: |
+          **介紹階段：** {{duration}} - {{purpose}}
+          **發展階段：** {{duration}} - {{purpose}}
+          **高潮階段：** {{duration}} - {{purpose}}
+          **解決階段：** {{duration}} - {{purpose}}
+
+  - id: level-categories
+    title: 關卡類別
+    instruction: 根據 GDD 需求定義不同類型的關卡。每個類別都應足夠具體以供實作。
+    repeatable: true
+    sections:
+      - id: level-category
+        title: "{{category_name}} 關卡"
+        template: |
+          **目的：** {{gameplay_purpose}}
+
+          **目標持續時間：** {{min_time}} - {{max_time}} 分鐘
+
+          **難度範圍：** {{difficulty_scale}}
+
+          **主要機制：**
+
+          - {{mechanic_1}} - {{usage_description}}
+          - {{mechanic_2}} - {{usage_description}}
+
+          **玩家目標：**
+
+          - 主要：{{primary_objective}}
+          - 次要：{{secondary_objective}}
+          - 隱藏：{{secret_objective}}
+
+          **成功標準：**
+
+          - {{completion_requirement_1}}
+          - {{completion_requirement_2}}
+
+          **技術需求：**
+
+          - 最大實體數：{{entity_limit}}
+          - 效能目標：{{fps_target}} FPS
+          - 記憶體預算：{{memory_limit}}MB
+          - 資產需求：{{asset_needs}}
+
+  - id: level-progression-system
+    title: 關卡進度系統
+    instruction: 定義玩家如何在關卡之間移動以及難度如何調整
+    sections:
+      - id: world-structure
+        title: 世界結構
+        instruction: 根據 GDD 需求，定義整體關卡組織
+        template: |
+          **組織類型：** {{linear|hub_world|open_world}}
+
+          **總關卡數：** {{number}}
+
+          **世界細分：**
+
+          - 世界 1：{{level_count}} 個關卡 - {{theme}} - {{difficulty_range}}
+          - 世界 2：{{level_count}} 個關卡 - {{theme}} - {{difficulty_range}}
+          - 世界 3：{{level_count}} 個關卡 - {{theme}} - {{difficulty_range}}
+      - id: difficulty-progression
+        title: 難度進度
+        instruction: 定義挑戰如何在整個遊戲中增加
+        sections:
+          - id: progression-curve
+            title: 進度曲線
+            type: code
+            language: text
+            template: |
+              難度
+                  ^     ___/```
+                  |    /
+                  |   /     ___/```
+                  |  /     /
+                  | /     /
+                  |/     /
+                  +-----------> 關卡編號
+                 教學  初期  中期  後期
+          - id: scaling-parameters
+            title: 調整參數
+            type: bullet-list
+            template: |
+              - 敵人數量：{{start_count}} → {{end_count}}
+              - 敵人難度：{{start_diff}} → {{end_diff}}
+              - 關卡複雜性：{{start_complex}} → {{end_complex}}
+              - 時間壓力：{{start_time}} → {{end_time}}
+      - id: unlock-requirements
+        title: 解鎖需求
+        instruction: 定義玩家如何存取新關卡
+        template: |
+          **進度門檻：**
+
+          - 線性進度：完成前一個關卡
+          - 星星需求：{{star_count}} 顆星星解鎖
+          - 技能門檻：展示 {{skill_requirement}}
+          - 可選內容：{{unlock_condition}}
+
+  - id: level-design-components
+    title: 關卡設計元件
+    instruction: 定義用於建立關卡的建構區塊
+    sections:
+      - id: environmental-elements
+        title: 環境元素
+        instruction: 定義可在關卡中使用的所有環境元件
+        template: |
+          **地形類型：**
+
+          - {{terrain_1}}: {{properties_and_usage}}
+          - {{terrain_2}}: {{properties_and_usage}}
+
+          **互動物件：**
+
+          - {{object_1}}: {{behavior_and_purpose}}
+          - {{object_2}}: {{behavior_and_purpose}}
+
+          **危險與障礙：**
+
+          - {{hazard_1}}: {{damage_and_behavior}}
+          - {{hazard_2}}: {{damage_and_behavior}}
+      - id: collectibles-rewards
+        title: 收藏品與獎勵
+        instruction: 定義所有收藏品及其放置規則
+        template: |
+          **收藏品類型：**
+
+          - {{collectible_1}}: {{value_and_purpose}}
+          - {{collectible_2}}: {{value_and_purpose}}
+
+          **放置指南：**
+
+          - 強制性收藏品：{{placement_rules}}
+          - 可選收藏品：{{placement_rules}}
+          - 秘密收藏品：{{placement_rules}}
+
+          **獎勵分配：**
+
+          - 容易找到：{{percentage}}%
+          - 中等挑戰：{{percentage}}%
+          - 需要高技能：{{percentage}}%
+      - id: enemy-placement-framework
+        title: 敵人放置框架
+        instruction: 定義應如何在關卡中放置和平衡敵人
+        template: |
+          **敵人種類：**
+
+          - {{enemy_type_1}}: {{behavior_and_usage}}
+          - {{enemy_type_2}}: {{behavior_and_usage}}
+
+          **放置原則：**
+
+          - 介紹遭遇：{{guideline}}
+          - 標準遭遇：{{guideline}}
+          - 挑戰遭遇：{{guideline}}
+
+          **難度調整：**
+
+          - 敵人數量進度：{{scaling_rule}}
+          - 敵人類型介紹：{{pacing_rule}}
+          - 遭遇複雜性：{{complexity_rule}}
+
+  - id: level-creation-guidelines
+    title: 關卡建立指南
+    instruction: 提供建立個別關卡的具體指南
+    sections:
+      - id: level-layout-principles
+        title: 關卡佈局原則
+        template: |
+          **空間設計：**
+
+          - 網格大小：{{grid_dimensions}}
+          - 最小路徑寬度：{{width_units}}
+          - 最大垂直距離：{{height_units}}
+          - 安全區放置：{{safety_guidelines}}
+
+          **導覽設計：**
+
+          - 清晰的路徑指示：{{visual_cues}}
+          - 地標放置：{{landmark_rules}}
+          - 避免死路：{{dead_end_policy}}
+          - 多路徑選項：{{branching_rules}}
+      - id: pacing-and-flow
+        title: 節奏與流程
+        instruction: 定義如何控制關卡內的遊戲節奏和步調
+        template: |
+          **動作序列：**
+
+          - 高強度持續時間：{{max_duration}}
+          - 休息時間需求：{{min_rest_time}}
+          - 強度變化：{{pacing_pattern}}
+
+          **學習序列：**
+
+          - 新機制介紹：{{teaching_method}}
+          - 練習機會：{{practice_duration}}
+          - 技能應用：{{application_context}}
+      - id: challenge-design
+        title: 挑戰設計
+        instruction: 定義如何為每種類型的關卡建立適當的挑戰
+        template: |
+          **挑戰類型：**
+
+          - 執行挑戰：{{skill_requirements}}
+          - 益智挑戰：{{complexity_guidelines}}
+          - 時間挑戰：{{time_pressure_rules}}
+          - 資源挑戰：{{resource_management}}
+
+          **難度校準：**
+
+          - 技能檢查頻率：{{frequency_guidelines}}
+          - 失敗恢復：{{retry_mechanics}}
+          - 提示系統整合：{{help_system}}
+
+  - id: technical-implementation
+    title: 技術實作
+    instruction: 定義關卡實作的技術需求
+    sections:
+      - id: level-data-structure
+        title: 關卡資料結構
+        instruction: 定義應如何建構關卡資料以供實作
+        template: |
+          **關卡檔案格式：**
+
+          - 資料格式：{{json|yaml|custom}}
+          - 檔案命名：`level_{{world}}_{{number}}.{{extension}}`
+          - 資料組織：{{structure_description}}
+        sections:
+          - id: required-data-fields
+            title: 必要資料欄位
+            type: code
+            language: json
+            template: |
+              {
+                "levelId": "{{unique_identifier}}",
+                "worldId": "{{world_identifier}}",
+                "difficulty": {{difficulty_value}},
+                "targetTime": {{completion_time_seconds}},
+                "objectives": {
+                  "primary": "{{primary_objective}}",
+                  "secondary": ["{{secondary_objectives}}"],
+                  "hidden": ["{{secret_objectives}}"]
+                },
+                "layout": {
+                  "width": {{grid_width}},
+                  "height": {{grid_height}},
+                  "tilemap": "{{tilemap_reference}}"
+                },
+                "entities": [
+                  {
+                    "type": "{{entity_type}}",
+                    "position": {"x": {{x}}, "y": {{y}}},
+                    "properties": {{entity_properties}}
+                  }
+                ]
+              }
+      - id: asset-integration
+        title: 資產整合
+        instruction: 定義如何組織和載入關卡資產
+        template: |
+          **圖塊地圖需求：**
+
+          - 圖塊大小：{{tile_dimensions}}px
+          - 圖塊集組織：{{tileset_structure}}
+          - 圖層組織：{{layer_system}}
+          - 碰撞資料：{{collision_format}}
+
+          **音訊整合：**
+
+          - 背景音樂：{{music_requirements}}
+          - 環境音效：{{ambient_system}}
+          - 動態音訊：{{dynamic_audio_rules}}
+      - id: performance-optimization
+        title: 效能最佳化
+        instruction: 定義關卡系統的效能需求
+        template: |
+          **實體限制：**
+
+          - 最大活動實體數：{{entity_limit}}
+          - 最大粒子數：{{particle_limit}}
+          - 最大音訊來源數：{{audio_limit}}
+
+          **記憶體管理：**
+
+          - 紋理記憶體預算：{{texture_memory}}MB
+          - 音訊記憶體預算：{{audio_memory}}MB
+          - 關卡載入時間：<{{load_time}}s
+
+          **剔除與 LOD：**
+
+          - 螢幕外剔除：{{culling_distance}}
+          - 細節層次規則：{{lod_system}}
+          - 資產串流：{{streaming_requirements}}
+
+  - id: level-testing-framework
+    title: 關卡測試框架
+    instruction: 定義應如何測試和驗證關卡
+    sections:
+      - id: automated-testing
+        title: 自動化測試
+        template: |
+          **效能測試：**
+
+          - 影格率驗證：維持 {{fps_target}} FPS
+          - 記憶體使用量監控：保持在 {{memory_limit}}MB 以下
+          - 載入時間驗證：在 <{{load_time}}s 內完成
+
+          **遊戲玩法測試：**
+
+          - 完成路徑驗證：所有目標皆可達成
+          - 收藏品可及性：所有物品皆可觸及
+          - 軟鎖定預防：沒有無法獲勝的狀態
+      - id: manual-testing-protocol
+        title: 手動測試協定
+        sections:
+          - id: playtesting-checklist
+            title: 遊戲測試檢查清單
+            type: checklist
+            items:
+              - 關卡在目標時間範圍內完成
+              - 所有機制皆正常運作
+              - 難度感覺適合關卡類別
+              - 玩家指引清晰有效
+              - 沒有漏洞或順序中斷 (除非刻意設計)
+          - id: player-experience-testing
+            title: 玩家體驗測試
+            type: checklist
+            items:
+              - 教學關卡能有效教學
+              - 挑戰感覺公平且有回報
+              - 流程和節奏能維持參與度
+              - 音訊和視覺回饋能支援遊戲玩法
+      - id: balance-validation
+        title: 平衡驗證
+        template: |
+          **指標收集：**
+
+          - 完成率：目標 {{completion_percentage}}%
+          - 平均完成時間：{{target_time}} ± {{variance}}
+          - 每關死亡次數：<{{max_deaths}}
+          - 收藏品發現率：{{discovery_percentage}}%
+
+          **迭代指南：**
+
+          - 調整標準：{{criteria_for_changes}}
+          - 測試樣本大小：{{minimum_testers}}
+          - 驗證期間：{{testing_duration}}
+
+  - id: content-creation-pipeline
+    title: 內容創作管線
+    instruction: 定義建立新關卡的工作流程
+    sections:
+      - id: design-phase
+        title: 設計階段
+        template: |
+          **概念開發：**
+
+          1. 定義關卡目的和目標
+          2. 建立粗略的佈局草圖
+          3. 識別關鍵機制和挑戰
+          4. 估計難度和持續時間
+
+          **文件需求：**
+
+          - 關卡設計簡報
+          - 佈局圖
+          - 機制整合說明
+          - 資產需求清單
+      - id: implementation-phase
+        title: 實作階段
+        template: |
+          **技術實作：**
+
+          1. 建立關卡資料檔案
+          2. 建置圖塊地圖和佈局
+          3. 放置實體和物件
+          4. 設定關卡邏輯和觸發器
+          5. 整合音訊和視覺效果
+
+          **品質保證：**
+
+          1. 自動化測試執行
+          2. 內部遊戲測試
+          3. 效能驗證
+          4. 錯誤修正和完善
+      - id: integration-phase
+        title: 整合階段
+        template: |
+          **遊戲整合：**
+
+          1. 關卡進度整合
+          2. 儲存系統相容性
+          3. 分析整合
+          4. 成就系統整合
+
+          **最終驗證：**
+
+          1. 完整遊戲內容測試
+          2. 效能迴歸測試
+          3. 平台相容性驗證
+          4. 最終核准和發行
+
+  - id: success-metrics
+    title: 成功指標
+    instruction: 定義如何衡量關卡設計的成功
+    sections:
+      - id: player-engagement
+        title: 玩家參與度
+        type: bullet-list
+        template: |
+          - 關卡完成率：{{target_rate}}%
+          - 重玩率：{{replay_target}}%
+          - 每關花費時間：{{engagement_time}}
+          - 玩家滿意度分數：{{satisfaction_target}}/10
+      - id: technical-performance
+        title: 技術效能
+        type: bullet-list
+        template: |
+          - 影格率一致性：{{fps_consistency}}%
+          - 載入時間合規性：{{load_compliance}}%
+          - 記憶體使用效率：{{memory_efficiency}}%
+          - 當機率：<{{crash_threshold}}%
+      - id: design-quality
+        title: 設計品質
+        type: bullet-list
+        template: |
+          - 難度曲線遵守度：{{curve_accuracy}}
+          - 機制整合有效性：{{integration_score}}
+          - 玩家指引清晰度：{{guidance_score}}
+          - 內容無障礙性：{{accessibility_rate}}%

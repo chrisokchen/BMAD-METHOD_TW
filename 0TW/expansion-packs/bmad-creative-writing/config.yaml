@@ -1,0 +1,11 @@
+# <!-- Powered by BMAD™ Core -->
+name: bmad-creative-writing
+version: 1.1.1
+short-title: Creative Writing Studio
+description: >-
+  全面的 AI 驅動創意寫作框架，為小說作家、編劇和
+  敘事設計師提供專業的代理程式、工作流程和工具。  包含 10 個專業寫作代理程式、8 個從
+  構思到出版的工作流程、27 個品質檢查清單和 KDP 出版
+  整合。
+author: Wes
+slashPrefix: bmad-cw

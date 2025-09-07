@@ -1,0 +1,298 @@
+<!-- 由 BMAD™ Core 提供支援 -->
+workflow:
+  id: brownfield-fullstack
+  name: 棕地全端增強
+  description: >-
+    用於增強現有全端應用程式的新功能、
+    現代化或重大變更的代理程式工作流程。處理現有系統分析和安全整合。
+  type: brownfield
+  project_types:
+    - feature-addition
+    - refactoring
+    - modernization
+    - integration-enhancement
+
+  sequence:
+    - step: enhancement_classification
+      agent: analyst
+      action: classify enhancement scope
+      notes: |
+        決定增強複雜性以路由至適當的路徑：
+        - 單一故事 (< 4 小時) → 使用 brownfield-create-story 任務
+        - 小型功能 (1-3 個故事) → 使用 brownfield-create-epic 任務  
+        - 重大增強 (多個史詩) → 繼續使用完整的工作流程
+
+        詢問使用者：「您能描述增強範圍嗎？是小型修正、功能新增，還是需要架構變更的重大增強？」
+
+    - step: routing_decision
+      condition: based_on_classification
+      routes:
+        single_story:
+          agent: pm
+          uses: brownfield-create-story
+          notes: "為立即實作建立單一故事。故事建立後結束工作流程。"
+        small_feature:
+          agent: pm
+          uses: brownfield-create-epic
+          notes: "建立包含 1-3 個故事的重點史詩。史詩建立後結束工作流程。"
+        major_enhancement:
+          continue: to_next_step
+          notes: "繼續下方的綜合規劃工作流程。"
+
+    - step: documentation_check
+      agent: analyst
+      action: check existing documentation
+      condition: major_enhancement_path
+      notes: |
+        檢查是否存在足夠的專案文件：
+        - 尋找現有的架構文件、API 規格、編碼標準
+        - 評估文件是否最新且全面
+        - 如果足夠：跳過 document-project，繼續進行 PRD
+        - 如果不足：先執行 document-project
+
+    - step: project_analysis
+      agent: architect
+      action: analyze existing project and use task document-project
+      creates: brownfield-architecture.md (或多個文件)
+      condition: documentation_inadequate
+      notes: "執行 document-project 以擷取目前的系統狀態、技術債和限制。將發現傳遞給 PRD 建立。"
+
+    - agent: pm
+      creates: prd.md
+      uses: brownfield-prd-tmpl
+      requires: existing_documentation_or_analysis
+      notes: |
+        為重大增強建立 PRD。如果已執行 document-project，請參考其輸出以避免重複分析。
+        如果跳過，請使用現有的專案文件。
+        儲存輸出：將最終的 prd.md 複製到專案的 docs/ 資料夾。
+
+    - step: architecture_decision
+      agent: pm/architect
+      action: determine if architecture document needed
+      condition: after_prd_creation
+      notes: |
+        檢閱 PRD 以決定是否需要架構規劃：
+        - 新的架構模式 → 建立架構文件
+        - 新的函式庫/框架 → 建立架構文件
+        - 平台/基礎設施變更 → 建立架構文件
+        - 遵循現有模式 → 跳至故事建立
+
+    - agent: architect
+      creates: architecture.md
+      uses: brownfield-architecture-tmpl
+      requires: prd.md
+      condition: architecture_changes_needed
+      notes: "僅為重大的架構變更建立架構。儲存輸出：將最終的 architecture.md 複製到專案的 docs/ 資料夾。"
+
+    - agent: po
+      validates: all_artifacts
+      uses: po-master-checklist
+      notes: "驗證所有文件的整合安全性和完整性。可能需要更新任何文件。"
+
+    - agent: various
+      updates: any_flagged_documents
+      condition: po_checklist_issues
+      notes: "如果 PO 發現問題，請返回相關的代理程式進行修正並重新匯出更新後的文件至 docs/ 資料夾。"
+
+    - agent: po
+      action: shard_documents
+      creates: sharded_docs
+      requires: all_artifacts_in_project
+      notes: |
+        為 IDE 開發分片文件：
+        - 選項 A：使用 PO 代理程式分片：@po 然後要求分片 docs/prd.md
+        - 選項 B：手動：將 shard-doc 任務 + docs/prd.md 拖曳至聊天室
+        - 建立 docs/prd/ 和 docs/architecture/ 資料夾，其中包含分片的內容
+
+    - agent: sm
+      action: create_story
+      creates: story.md
+      requires: sharded_docs_or_brownfield_docs
+      repeats: for_each_epic_or_enhancement
+      notes: |
+        故事建立週期：
+        - 對於分片的 PRD：@sm → *create (使用 create-next-story)
+        - 對於棕地文件：@sm → 使用 create-brownfield-story 任務
+        - 從可用的文件中建立故事
+        - 故事以「草稿」狀態開始
+        - 對於棕地，可能需要收集額外的內容
+
+    - agent: analyst/pm
+      action: review_draft_story
+      updates: story.md
+      requires: story.md
+      optional: true
+      condition: user_wants_story_review
+      notes: |
+        可選：檢閱並核准草稿故事
+        - 注意：story-review 任務即將推出
+        - 檢閱故事的完整性和一致性
+        - 更新故事狀態：草稿 → 已核准
+
+    - agent: dev
+      action: implement_story
+      creates: implementation_files
+      requires: story.md
+      notes: |
+        開發代理程式 (新聊天)：@dev
+        - 實作已核准的故事
+        - 使用所有變更更新檔案清單
+        - 完成後將故事標示為「審查中」
+
+    - agent: qa
+      action: review_implementation
+      updates: implementation_files
+      requires: implementation_files
+      optional: true
+      notes: |
+        可選：QA 代理程式 (新聊天)：@qa → review-story
+        - 資深開發人員審查，具備重構能力
+        - 直接修正小型問題
+        - 為剩餘項目留下檢查清單
+        - 更新故事狀態 (審查中 → 完成或維持審查中)
+
+    - agent: dev
+      action: address_qa_feedback
+      updates: implementation_files
+      condition: qa_left_unchecked_items
+      notes: |
+        如果 QA 留下未勾選的項目：
+        - 開發代理程式 (新聊天)：處理剩餘項目
+        - 返回 QA 進行最終核准
+
+    - step: repeat_development_cycle
+      action: continue_for_all_stories
+      notes: |
+        為所有史詩故事重複故事週期 (SM → 開發 → QA)
+        繼續直到 PRD 中的所有故事都完成
+
+    - agent: po
+      action: epic_retrospective
+      creates: epic-retrospective.md
+      condition: epic_complete
+      optional: true
+      notes: |
+        可選：史詩完成後
+        - 注意：epic-retrospective 任務即將推出
+        - 驗證史詩是否已正確完成
+        - 記錄學習和改善
+
+    - step: workflow_end
+      action: project_complete
+      notes: |
+        所有故事都已實作和審查！
+        專案開發階段完成。
+
+        參考：{root}/data/bmad-kb.md#IDE Development Workflow
+
+  flow_diagram: |
+    ```mermaid
+    graph TD
+        A[開始：棕地增強] --> B[分析師：分類增強範圍]
+        B --> C{增強大小？}
+        
+        C -->|單一故事| D[產品經理：棕地-建立-故事]
+        C -->|1-3 個故事| E[產品經理：棕地-建立-史詩]
+        C -->|重大增強| F[分析師：檢查文件]
+        
+        D --> END1[至開發實作]
+        E --> END2[至故事建立]
+        
+        F --> G{文件是否足夠？}
+        G -->|否| H[架構師：文件-專案]
+        G -->|是| I[產品經理：棕地 PRD]
+        H --> I
+        
+        I --> J{是否需要架構？}
+        J -->|是| K[架構師：architecture.md]
+        J -->|否| L[產品負責人：驗證產出物]
+        K --> L
+        
+        L --> M{產品負責人發現問題？}
+        M -->|是| N[修正問題]
+        M -->|否| O[產品負責人：分片文件]
+        N --> L
+        
+        O --> P[sm：建立故事]
+        P --> Q{故事類型？}
+        Q -->|分片 PRD| R[建立下一個故事]
+        Q -->|棕地文件| S[建立棕地故事]
+        
+        R --> T{審查草稿？}
+        S --> T
+        T -->|是| U[審查並核准]
+        T -->|否| V[開發：實作]
+        U --> V
+        
+        V --> W{QA 審查？}
+        W -->|是| X[qa：審查]
+        W -->|否| Y{更多故事？}
+        X --> Z{發現問題？}
+        Z -->|是| AA[開發：修正]
+        Z -->|否| Y
+        AA --> X
+        Y -->|是| P
+        Y -->|否| AB{回顧？}
+        AB -->|是| AC[產品負責人：回顧]
+        AB -->|否| AD[完成]
+        AC --> AD
+
+        style AD fill:#90EE90
+        style END1 fill:#90EE90
+        style END2 fill:#90EE90
+        style D fill:#87CEEB
+        style E fill:#87CEEB
+        style I fill:#FFE4B5
+        style K fill:#FFE4B5
+        style O fill:#ADD8E6
+        style P fill:#ADD8E6
+        style V fill:#ADD8E6
+        style U fill:#F0E68C
+        style X fill:#F0E68C
+        style AC fill:#F0E68C
+    ```
+
+  decision_guidance:
+    when_to_use:
+      - 增強需要協調的故事
+      - 需要架構變更
+      - 需要重大的整合工作
+      - 需要風險評估和緩解規劃
+      - 多個團隊成員將處理相關的變更
+
+  handoff_prompts:
+    classification_complete: |
+      增強分類為：{{enhancement_type}}
+      {{if single_story}}：繼續執行 brownfield-create-story 任務以立即實作。
+      {{if small_feature}}：使用 brownfield-create-epic 任務建立重點史詩。
+      {{if major_enhancement}}：繼續執行綜合規劃工作流程。
+
+    documentation_assessment: |
+      文件評估完成：
+      {{if adequate}}：現有文件已足夠。直接繼續建立 PRD。
+      {{if inadequate}}：在 PRD 之前執行 document-project 以擷取目前的系統狀態。
+
+    document_project_to_pm: |
+      專案分析完成。主要發現記錄在：
+      - {{document_list}}
+      使用這些發現來為 PRD 建立提供資訊，並避免重複分析相同的層面。
+
+    pm_to_architect_decision: |
+      PRD 已準備就緒並儲存為 docs/prd.md。
+      已識別的架構變更：{{yes/no}}
+      {{if yes}}：繼續為下列項目建立架構文件：{{specific_changes}}
+      {{if no}}：不需要架構變更。繼續進行驗證。
+
+    architect_to_po: "架構已完成。請將其儲存為 docs/architecture.md。請驗證所有產出物的整合安全性。"
+
+    po_to_sm: |
+      所有產出物皆已驗證。
+      可用的文件類型：{{sharded_prd / brownfield_docs}}
+      {{if sharded}}：使用標準的 create-next-story 任務。
+      {{if brownfield}}：使用 create-brownfield-story 任務來處理各種文件格式。
+
+    sm_story_creation: |
+      從 {{documentation_type}} 建立故事。
+      {{if missing_context}}：在故事建立期間可能需要從使用者收集額外的內容。
+
+    complete: "所有規劃產出物皆已驗證並儲存在 docs/ 資料夾中。移至 IDE 環境以開始開發。"

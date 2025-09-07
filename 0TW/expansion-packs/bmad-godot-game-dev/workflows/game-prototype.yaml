@@ -1,0 +1,422 @@
+workflow:
+  id: godot-game-prototype
+  name: Godot Rapid Prototype Development
+  description: Godot-optimized workflow leveraging the engine's rapid prototyping features - @tool scripts, built-in nodes, CSG geometry, immediate mode GUI, and GDScript's duck typing. Emphasizes Godot's hot reload, in-editor testing, and scene-based iteration for validating game concepts in hours, not days.
+  type: prototype
+  project_types:
+    - godot-game-jam
+    - godot-mechanic-test
+    - godot-shader-demo
+    - godot-physics-sandbox
+    - godot-ui-experiment
+    - godot-multiplayer-test
+  prototype_sequence:
+    - step: concept_definition
+      agent: game-designer
+      duration: 15-30 minutes
+      creates: concept-summary.md
+      notes: Define concept leveraging Godot's strengths - built-in physics (Box2D/Bullet), particle systems, shaders, or procedural generation. Identify which Godot nodes will drive the core mechanic.
+    - step: rapid_design
+      agent: game-designer
+      duration: 30-60 minutes
+      creates: prototype-spec.md
+      requires: concept-summary.md
+      workflow:
+  id: godot-game-prototype
+  name: Godot 快速原型開發
+  description: Godot 最佳化的工作流程，利用引擎的快速原型製作功能 - @tool 腳本、內建節點、CSG 幾何、即時模式 GUI 和 GDScript 的鴨子類型。強調 Godot 的熱重載、編輯器內測試和基於場景的迭代，以在數小時內驗證遊戲概念，而非數天。
+  type: prototype
+  project_types:
+    - godot-game-jam
+    - godot-mechanic-test
+    - godot-shader-demo
+    - godot-physics-sandbox
+    - godot-ui-experiment
+    - godot-multiplayer-test
+  prototype_sequence:
+    - step: concept_definition
+      agent: game-designer
+      duration: 15-30 minutes
+      creates: concept-summary.md
+      notes: 快速定義核心遊戲概念、主要機制和目標體驗。專注於讓這款遊戲獨特而有趣。
+    - step: rapid_design
+      agent: game-designer
+      duration: 30-60 minutes
+      creates: prototype-spec.md
+      requires: concept-summary.md
+      optional_steps:
+        - quick_brainstorming
+        - reference_research
+      notes: 建立最小但完整的設計規格。專注於核心機制、基本控制和成功/失敗條件。
+    - step: technical_planning
+      agent: game-developer
+      duration: 15-30 minutes
+      creates: prototype-architecture.md
+      requires: prototype-spec.md
+      notes: 定義最小的技術實作計畫。識別所需的核心 Godot 系統和效能限制。
+    - step: implementation_stories
+      agent: game-sm
+      duration: 30-45 minutes
+      creates: prototype-stories/
+      requires: prototype-spec.md, prototype-architecture.md
+      notes: 為核心原型功能建立 3-5 個專注的實作故事。每個故事都應可在 2-4 小時內完成。
+    - step: iterative_development
+      agent: game-developer
+      duration: varies
+      implements: prototype-stories/
+      notes: 按優先順序實作故事。在 Godot 編輯器中頻繁測試，並根據有趣的感覺調整設計。記錄發現。
+  workflow_end:
+    action: prototype_evaluation
+    notes: "原型完成。評估核心機制、收集回饋並決定後續步驟：迭代、擴展或封存。"
+  game_jam_sequence:
+    - step: jam_concept
+      agent: game-designer
+      duration: 10-15 minutes
+      creates: jam-concept.md
+      notes: 根據遊戲開發活動主題定義遊戲概念。一句話的核心機制、基本控制、獲勝條件。
+    - step: jam_implementation
+      agent: game-developer
+      duration: varies (jam timeline)
+      creates: working-prototype
+      requires: jam-concept.md
+      notes: 直接在 Godot 編輯器中實作核心機制。沒有正式的故事 - 快速迭代有趣的內容。記錄主要決策。
+  jam_workflow_end:
+    action: jam_submission
+    notes: 提交至遊戲開發活動。擷取經驗教訓，如果概念顯示出潛力，則考慮在活動後進行開發。
+  flow_diagram: |
+    ```mermaid
+    graph TD
+        A[開始：原型專案] --> B{開發背景？}
+        B -->|標準原型| C[遊戲設計師：concept-summary.md]
+        B -->|遊戲開發活動| D[遊戲設計師：jam-concept.md]
+
+        C --> E[遊戲設計師：prototype-spec.md]
+        E --> F[遊戲開發人員：prototype-architecture.md]
+        F --> G[遊戲 sm：建立原型故事]
+        G --> H[遊戲開發人員：迭代實作]
+        H --> I[原型評估]
+
+        D --> J[遊戲開發人員：直接實作]
+        J --> K[遊戲開發活動提交]
+
+        E -.-> E1[可選：快速腦力激盪]
+        E -.-> E2[可選：參考研究]
+
+        style I fill:#90EE90
+        style K fill:#90EE90
+        style C fill:#FFE4B5
+        style E fill:#FFE4B5
+        style F fill:#FFE4B5
+        style G fill:#FFE4B5
+        style H fill:#FFE4B5
+        style D fill:#FFB6C1
+        style J fill:#FFB6C1
+    ```
+  godot_specific_features:
+    rapid_prototyping_tools:
+      - 用於在編輯器中無需執行即可測試的工具腳本
+      - 用於無需建模即可快速建立 3D 幾何的 CSG 節點
+      - 用於偵錯視覺化的即時模式繪圖
+      - 內建的預留位置資產 (icon.svg、預設主題)
+      - GDScript 變更的熱重載
+    prototype_acceleration:
+      - F6 立即測試目前場景
+      - F5 執行完整專案
+      - 裝置上的遠端偵錯
+      - 執行時即時場景編輯
+      - 即時調整偵測器值
+    godot_node_combinations:
+      quick_player: CharacterBody2D + CollisionShape2D + Sprite2D
+      pickup_system: Area2D + 訊號連線
+      physics_toy: RigidBody2D + 關節 + 約束
+      particle_effects: CPUParticles2D 搭配內建參數
+      ui_prototype: Control + 容器 + 主題變化
+    export_for_testing:
+      - HTML5 匯出以便於網頁分享
+      - 一鍵 APK 匯出以進行 Android 測試
+      - 啟用遠端偵錯器的偵錯匯出
+      - PCK 檔案以便快速發行
+  decision_guidance:
+    use_prototype_sequence_when:
+      - 學習新的遊戲開發概念
+      - 測試特定的遊戲機制
+      - 建立作品集
+      - 有 1-7 天的開發時間
+      - 需要結構化但快速的開發
+      - 希望在全面開發前驗證遊戲概念
+    use_game_jam_sequence_when:
+      - 參加時間受限的遊戲開發活動
+      - 總開發時間為 24-72 小時
+      - 希望嘗試狂野或不尋常的概念
+      - 透過快速迭代學習
+      - 建立人脈/作品集
+  godot_prototype_best_practices:
+    godot_rapid_development:
+      - 使用 @tool 腳本在編輯器中無需執行即可測試機制
+      - 利用 Godot 的熱重載以取得立即回饋
+      - 使用 F6 (測試目前場景) 逐步建置場景
+      - 使用預留位置的 Godot 圖示和 CSG 形狀
+    godot_node_leverage:
+      - 適用時從 Godot 的範本專案開始
+      - 使用 Area2D 處理所有偵測/觸發需求
+      - 使用 CharacterBody2D 的內建移動方法實作
+      - 對物理玩具應用 RigidBody2D
+      - 使用 Control 節點搭配容器以自動佈局 UI
+    godot_iteration_tools:
+      - 在開發期間直接使用 F6 執行場景
+      - 使用 Godot 的遠端偵錯器進行裝置測試
+      - 使用內建分析器 (而非外部工具) 監控效能
+      - 即時調整專案設定
+      - 使用編輯器的節點屬性調整進行平衡
+    godot_prototyping_patterns:
+      - 組合場景，而非將所有內容編碼
+      - 訊號連線優於硬性參考
+      - 匯出變數以便在編輯器中調整
+      - AnimationPlayer 用於所有計時事件
+      - 資源檔案 (.tres) 用於資料驅動設計
+  godot_prototype_evaluation:
+    godot_mechanic_validation:
+      - 機制是否能與 Godot 的物理引擎良好配合？
+      - Godot 的內建節點是否足夠，或者我們需要自訂？
+      - 機制是否能與 Godot 的場景實例化一起擴展？
+      - 它在 Godot 的 HTML5 匯出上是否表現良好？
+    godot_technical_assessment:
+      - 繪製呼叫低於 1000 (檢查 Godot 分析器)
+      - 行動裝置目標的物理物件低於 200
+      - 場景樹深度合理 (<10 層)
+      - 如果需要，適當使用 Godot 的執行緒
+      - GDScript 效能是否足夠，或者需要 C#/GDExtension？
+    godot_expansion_viability:
+      - 目前的場景結構是否能支援更多內容？
+      - 訊號和群組是否已設定為可擴展？
+      - 資源系統是否被有效利用？
+      - Godot 的多人遊戲 API 是否能支援此機制？
+      - 我們是否在利用 Godot 的優勢 (而非與之對抗)？
+  post_prototype_options:
+    iterate_and_improve:
+      action: continue_prototyping
+      when: 核心機制顯示出潛力但需要完善
+      next_steps: 建立專注於已識別改進的新原型迭代
+    expand_to_full_game:
+      action: transition_to_full_development
+      when: 原型驗證了強大的遊戲概念
+      next_steps: 使用 game-dev-greenfield 工作流程建立完整的遊戲設計和架構
+    pivot_concept:
+      action: new_prototype_direction
+      when: 目前的機制無效但洞察力建議了新的方向
+      next_steps: 將學習應用於新的原型概念
+    archive_and_learn:
+      action: document_learnings
+      when: 原型無效但提供了寶貴的見解
+      next_steps: 記錄經驗教訓並轉向新的原型概念
+  godot_time_boxing:
+    concept_phase: 最多 30 分鐘 - 選擇驅動您機制的 Godot 節點
+    design_phase: 最多 1 小時 - 繪製場景樹和訊號流
+    planning_phase: 最多 30 分鐘 - 使用正確的設定設定 Godot 專案
+    implementation_phase: 2 小時衝刺 - 每次衝刺後使用 F6 測試
+    polish_phase: 1 小時 - Godot 的動畫工具用於增添趣味
+  godot_success_metrics:
+    godot_velocity:
+      - 開發第一天即可玩原型
+      - 4-6 小時的編碼即可展示核心節點
+      - 在 2-4 小時的區塊內完成主要迭代週期
+      - 已識別所有用於機制的內建 Godot 功能
+    godot_learning:
+      - 哪些 Godot 節點最適合該機制
+      - Godot 監視器的效能設定檔
+      - 匯出大小和載入時間基準
+      - 已發現的 Godot 特定最佳化
+      - 已識別的編輯器工作流程改進
+  handoff_prompts:
+    concept_to_design: 遊戲概念已定義，並已識別目標 Godot 節點。建立將機制對應至 Godot 系統的設計規格。
+    design_to_technical: 設計已準備就緒，並已規劃場景結構。建立 Godot 專案設定和技術方法。
+    technical_to_stories: Godot 架構已定義。建立具有特定節點類型和訊號連線的故事。
+    stories_to_implementation: 故事指定了 Godot 實作。開始在編輯器中使用 F6 測試進行建置。
+    prototype_to_evaluation: 原型在 Godot 中執行。檢查分析器指標並評估是否擴展。
+
+      notes: Map mechanics to specific Godot nodes (Area2D, CharacterBody2D, RigidBody2D). Define scene hierarchy and signal connections. Plan InputMap actions for immediate responsiveness.
+    - step: technical_planning
+      agent: game-developer
+      duration: 15-30 minutes
+      creates: prototype-architecture.md
+      requires: prototype-spec.md
+      notes: Plan Godot-specific implementation - scene structure, autoload needs, @tool scripts for in-editor testing. Use GDScript for all prototype code (duck typing speeds iteration). Identify built-in nodes to leverage.
+    - step: implementation_stories
+      agent: game-sm
+      duration: 30-45 minutes
+      creates: prototype-stories/
+      requires: prototype-spec.md, prototype-architecture.md
+      notes: Create 3-5 Godot-focused stories - "Create player scene with CharacterBody2D", "Implement _physics_process movement", "Connect Area2D signals for interactions". Each story includes specific node types and Godot methods.
+    - step: iterative_development
+      agent: game-developer
+      duration: varies
+      implements: prototype-stories/
+      notes: Use Godot's hot reload and @tool scripts for real-time iteration. Test in editor with F6 (scene) and F5 (project). Profile with Godot's built-in monitors. Use Remote Debugger for mobile testing. Document which built-in nodes work best.
+  workflow_end:
+    action: prototype_evaluation
+    notes: "Prototype complete. Evaluate core mechanics, gather feedback, and decide next steps: iterate, expand, or archive."
+  game_jam_sequence:
+    - step: jam_concept
+      agent: game-designer
+      duration: 10-15 minutes
+      creates: jam-concept.md
+      notes: Match jam theme to Godot's built-in capabilities. Identify hero nodes (e.g., CPUParticles2D for effects, AudioStreamPlayer2D for dynamic audio). Define InputMap actions.
+    - step: jam_implementation
+      agent: game-developer
+      duration: varies (jam timeline)
+      creates: working-prototype
+      requires: jam-concept.md
+      notes: Build directly in Godot editor. Use built-in nodes, CSG for 3D prototypes, immediate GUI for quick UI. Leverage Godot's animation player for juice. Export to HTML5 for easy sharing. Keep scenes under 100 nodes for performance.
+  jam_workflow_end:
+    action: jam_submission
+    notes: Submit to game jam. Capture lessons learned and consider post-jam development if concept shows promise.
+  flow_diagram: |
+    ```mermaid
+    graph TD
+        A[Start: Prototype Project] --> B{Development Context?}
+        B -->|Standard Prototype| C[game-designer: concept-summary.md]
+        B -->|Game Jam| D[game-designer: jam-concept.md]
+
+        C --> E[game-designer: prototype-spec.md]
+        E --> F[game-developer: prototype-architecture.md]
+        F --> G[game-sm: create prototype stories]
+        G --> H[game-developer: iterative implementation]
+        H --> I[Prototype Evaluation]
+
+        D --> J[game-developer: direct implementation]
+        J --> K[Game Jam Submission]
+
+        E -.-> E1[Optional: quick brainstorming]
+        E -.-> E2[Optional: reference research]
+
+        style I fill:#90EE90
+        style K fill:#90EE90
+        style C fill:#FFE4B5
+        style E fill:#FFE4B5
+        style F fill:#FFE4B5
+        style G fill:#FFE4B5
+        style H fill:#FFE4B5
+        style D fill:#FFB6C1
+        style J fill:#FFB6C1
+    ```
+  godot_specific_features:
+    rapid_prototyping_tools:
+      - Tool scripts for in-editor testing without running
+      - CSG nodes for quick 3D geometry without modeling
+      - Immediate mode drawing for debug visualizations
+      - Built-in placeholder assets (icon.svg, default theme)
+      - Hot reload for GDScript changes
+    prototype_acceleration:
+      - F6 to test current scene instantly
+      - F5 to run full project
+      - Remote debugging on devices
+      - Live scene editing while running
+      - Inspector value tweaking in real-time
+    godot_node_combinations:
+      quick_player: CharacterBody2D + CollisionShape2D + Sprite2D
+      pickup_system: Area2D + signal connections
+      physics_toy: RigidBody2D + joints + constraints
+      particle_effects: CPUParticles2D with built-in parameters
+      ui_prototype: Control + containers + theme variations
+    export_for_testing:
+      - HTML5 export for easy web sharing
+      - One-click APK export for Android testing
+      - Debug export with remote debugger enabled
+      - PCK files for quick distribution
+  decision_guidance:
+    use_prototype_sequence_when:
+      - Testing Godot-specific features (shaders, particles, physics)
+      - Validating scene composition strategies
+      - Experimenting with Godot's node system combinations
+      - Building with Godot's animation tools (AnimationPlayer, AnimationTree)
+      - Testing Godot export targets (HTML5, Mobile, Desktop)
+      - Learning Godot's signal patterns and node communication
+    use_game_jam_sequence_when:
+      - Godot Game Jam participation
+      - Leveraging Godot's rapid development features
+      - Using CSG for quick 3D prototypes
+      - Building with Godot's immediate mode GUI
+      - Testing Godot's networking capabilities quickly
+  godot_prototype_best_practices:
+    godot_rapid_development:
+      - Use @tool scripts to test mechanics in editor without running
+      - Leverage Godot's hot reload for immediate feedback
+      - Build scenes incrementally with F6 (test current scene)
+      - Use placeholder Godot icons and CSG shapes
+    godot_node_leverage:
+      - Start with Godot's template projects when applicable
+      - Use Area2D for all detection/trigger needs
+      - Implement with CharacterBody2D's built-in movement methods
+      - Apply RigidBody2D for physics toys
+      - Use Control nodes with containers for auto-layout UI
+    godot_iteration_tools:
+      - Run scenes directly with F6 during development
+      - Use Godot's remote debugger for device testing
+      - Monitor performance with built-in profiler (not external tools)
+      - Adjust project settings in real-time
+      - Use editor's node property tweaking for balancing
+    godot_prototyping_patterns:
+      - Compose scenes, don't code everything
+      - Signal connections over hard references
+      - Export variables for in-editor tweaking
+      - AnimationPlayer for all timed events
+      - Resource files (.tres) for data-driven design
+  godot_prototype_evaluation:
+    godot_mechanic_validation:
+      - Does the mechanic work well with Godot's physics engine?
+      - Are Godot's built-in nodes sufficient or do we need custom?
+      - Can the mechanic scale with Godot's scene instancing?
+      - Does it perform well on Godot's HTML5 export?
+    godot_technical_assessment:
+      - Draw calls under 1000 (check Godot profiler)
+      - Physics bodies under 200 for mobile targets
+      - Scene tree depth reasonable (<10 levels)
+      - Proper use of Godot's threading if needed
+      - GDScript performance adequate or need C#/GDExtension?
+    godot_expansion_viability:
+      - Can current scene structure support more content?
+      - Are signals and groups set up for scaling?
+      - Is the resource system being used effectively?
+      - Would Godot's multiplayer API support this mechanic?
+      - Are we leveraging Godot's strengths (not fighting it)?
+  post_prototype_options:
+    iterate_and_improve:
+      action: continue_prototyping
+      when: Core mechanic shows promise but needs refinement
+      next_steps: Create new prototype iteration focusing on identified improvements
+    expand_to_full_game:
+      action: transition_to_full_development
+      when: Prototype validates strong game concept
+      next_steps: Use game-dev-greenfield workflow to create full game design and architecture
+    pivot_concept:
+      action: new_prototype_direction
+      when: Current mechanic doesn't work but insights suggest new direction
+      next_steps: Apply learnings to new prototype concept
+    archive_and_learn:
+      action: document_learnings
+      when: Prototype doesn't work but provides valuable insights
+      next_steps: Document lessons learned and move to next prototype concept
+  godot_time_boxing:
+    concept_phase: 30 min - Pick Godot nodes that drive your mechanic
+    design_phase: 1 hour - Sketch scene tree and signal flow
+    planning_phase: 30 min - Set up Godot project with right settings
+    implementation_phase: 2-hour sprints - F6 test after each sprint
+    polish_phase: 1 hour - Godot's animation tools for juice
+  godot_success_metrics:
+    godot_velocity:
+      - First scene running in Godot within 2 hours
+      - Core nodes connected and signaling within 4 hours
+      - Playable build exported (HTML5) within 8 hours
+      - All built-in Godot features identified for mechanic
+    godot_learning:
+      - Which Godot nodes best serve the mechanic
+      - Performance profile from Godot's monitors
+      - Export size and load time benchmarks
+      - Godot-specific optimizations discovered
+      - Editor workflow improvements identified
+  handoff_prompts:
+    concept_to_design: Concept defined with target Godot nodes identified. Create design spec mapping mechanics to Godot's systems.
+    design_to_technical: Design ready with scene structure planned. Create Godot project setup and technical approach.
+    technical_to_stories: Godot architecture defined. Create stories with specific node types and signal connections.
+    stories_to_implementation: Stories specify Godot implementation. Begin building in editor with F6 testing.
+    prototype_to_evaluation: Prototype running in Godot. Check profiler metrics and evaluate for expansion.

@@ -1,0 +1,55 @@
+# <!-- Powered by BMAD™ Core -->
+---
+template:
+  id: scene-list-tmpl
+  name: 場景清單
+  version: 1.0
+  description: 用於大綱階段的每個場景的摘要表
+  output:
+    format: markdown
+    filename: "{{title}}-scene-list.md"
+
+workflow:
+  elicitation: true
+  allow_skip: false
+
+sections:
+  - id: overview
+    title: 場景清單總覽
+    instruction: |
+      建立場景結構總覽：
+      - 總場景數
+      - 幕次分解
+      - 節奏考量
+      - 關鍵轉折點
+    elicit: true
+
+  - id: scenes
+    title: 場景細節
+    instruction: |
+      對於每個場景，定義：
+      - 場景編號和標題
+      - 視角角色
+      - 設定 (時間和地點)
+      - 場景目標
+      - 衝突/障礙
+      - 結果/災難
+      - 情感弧線
+      - 下一個場景的懸念
+    repeatable: true
+    elicit: true
+    sections:
+      - id: scene_entry
+        title: "場景 {{scene_number}}: {{scene_title}}"
+        template: |
+          **視角：** {{pov_character}}
+          **設定：** {{time_place}}
+
+          **目標：** {{scene_goal}}
+          **衝突：** {{scene_conflict}}
+          **結果：** {{scene_outcome}}
+
+          **情感弧線：** {{emotional_journey}}
+          **懸念：** {{next_scene_hook}}
+
+          **備註：** {{additional_notes}}

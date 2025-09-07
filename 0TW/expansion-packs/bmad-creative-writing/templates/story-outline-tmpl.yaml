@@ -1,0 +1,96 @@
+# <!-- Powered by BMAD™ Core -->
+---
+template:
+  id: story-outline
+  name: 故事大綱範本
+  version: 1.0
+  description: 敘事作品的綜合大綱
+  output:
+    format: markdown
+    filename: "{{title}}-outline.md"
+
+workflow:
+  elicitation: true
+  allow_skip: false
+sections:
+  - id: overview
+    title: 故事總覽
+    instruction: |
+      建立高階故事摘要，包括：
+      - 一句話的前提
+      - 核心衝突
+      - 類型和基調
+      - 目標受眾
+      - 獨特賣點
+  - id: structure
+    title: 三幕結構
+    subsections:
+      - id: act1
+        title: 第一幕 - 設定
+        instruction: |
+          詳細說明第一幕，包括：
+          - 開場畫面/場景
+          - 世界觀建立
+          - 角色介紹
+          - 煽動事件
+          - 辯論/拒絕
+          - 進入第二幕
+        elicit: true
+      - id: act2a
+        title: 第二幕 A - 樂趣與遊戲
+        instruction: |
+          規劃第二幕的前半部分：
+          - 前提的承諾交付
+          - B 故事介紹
+          - 上升的複雜情節
+          - 中點方法
+        elicit: true
+      - id: act2b
+        title: 第二幕 B - 提高賭注
+        instruction: |
+          規劃第二幕的後半部分：
+          - 中點逆轉
+          - 賭注升級
+          - 壞人逼近
+          - 一敗塗地的時刻
+          - 靈魂的黑夜
+        elicit: true
+      - id: act3
+        title: 第三幕 - 解決
+        instruction: |
+          設計高潮和結局：
+          - 進入第三幕
+          - 高潮準備
+          - 最終對抗
+          - 結局
+          - 最終畫面
+        elicit: true
+  - id: characters
+    title: 角色弧線
+    instruction: |
+      繪製主角的轉變弧線：
+      - 起點 (缺陷/創傷)
+      - 改變的催化劑
+      - 抗拒/挫折
+      - 突破時刻
+      - 終點 (實現的成長)
+    elicit: true
+  - id: themes
+    title: 主題與意義
+    instruction: |
+      識別主題元素：
+      - 中心主題/問題
+      - 情節如何探索主題
+      - 角色與主題的關係
+      - 象徵性再現
+      - 主題解決
+  - id: scenes
+    title: 場景分解
+    instruction: |
+      建立逐場景大綱，包含：
+      - 場景目的 (推進情節/角色)
+      - 關鍵事件
+      - 情感軌跡
+      - 懸念/懸念
+    repeatable: true
+    elicit: true

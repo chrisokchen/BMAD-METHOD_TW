@@ -1,0 +1,98 @@
+# <!-- Powered by BMAD™ Core -->
+---
+template:
+  id: cover-design-brief-tmpl
+  name: 封面設計簡報
+  version: 1.0
+  description: 用於擷取封面設計創意和技術細節的結構化表單
+  output:
+    format: markdown
+    filename: "{{title}}-cover-brief.md"
+
+workflow:
+  elicitation: true
+  allow_skip: false
+
+sections:
+  - id: book_metadata
+    title: 書籍元資料
+    instruction: |
+      定義書籍資訊：
+      - 書名和副標題
+      - 作者姓名
+      - 系列名稱和編號 (如果適用)
+      - 類型和子類型
+      - 目標受眾人口統計資料
+      - 出版日期
+    elicit: true
+
+  - id: technical_specs
+    title: 技術規格
+    instruction: |
+      指定印刷需求：
+      - 修剪尺寸 (例如 6x9 英吋)
+      - 頁數估計
+      - 紙張類型和顏色
+      - 印刷類型 (POD、平版印刷)
+      - 封面表面處理 (霧面/亮面)
+      - 書脊寬度計算
+    elicit: true
+
+  - id: creative_direction
+    title: 創意方向
+    instruction: |
+      定義視覺風格：
+      - 情緒/語氣關鍵字 (3-5 個字)
+      - 主要圖像概念
+      - 調色盤偏好
+      - 字體風格方向
+      - 競爭對手封面參考
+      - 應避免的事項
+    elicit: true
+
+  - id: front_cover
+    title: 封面元素
+    instruction: |
+      指定封面元件：
+      - 書名處理風格
+      - 作者姓名位置
+      - 系列品牌
+      - 標語或引言
+      - 視覺層次
+      - 特殊效果 (燙金、壓紋)
+    elicit: true
+
+  - id: spine_design
+    title: 書脊設計
+    instruction: |
+      設計書脊版面配置：
+      - 書名方向
+      - 作者姓名
+      - 出版商標誌
+      - 系列編號
+      - 顏色/圖案延續
+    elicit: true
+
+  - id: back_cover
+    title: 封底內容
+    instruction: |
+      規劃封底元素：
+      - 書籍簡介 (150-200 字)
+      - 書評摘錄 (2-3 則)
+      - 作者簡介 (50 字)
+      - 作者照片位置
+      - ISBN/條碼位置
+      - 出版商資訊
+      - 網站/社群媒體
+    elicit: true
+
+  - id: digital_versions
+    title: 數位版本
+    instruction: |
+      指定數位版本調整：
+      - 電子書封面需求
+      - 縮圖最佳化
+      - 社群媒體版本
+      - 網站橫幅版本
+      - 解析度需求
+    elicit: true

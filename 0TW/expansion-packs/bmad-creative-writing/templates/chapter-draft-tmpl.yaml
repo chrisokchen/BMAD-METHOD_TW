@@ -1,0 +1,82 @@
+# <!-- Powered by BMAD™ Core -->
+---
+template:
+  id: chapter-draft-tmpl
+  name: 章節草稿
+  version: 1.0
+  description: 撰寫完整章節的引導式結構
+  output:
+    format: markdown
+    filename: "chapter-{{chapter_number}}.md"
+
+workflow:
+  elicitation: true
+  allow_skip: false
+
+sections:
+  - id: chapter_header
+    title: 章節標頭
+    instruction: |
+      定義章節元資料：
+      - 章節編號
+      - 章節標題
+      - 視角角色
+      - 時間軸/日期
+      - 字數目標
+    elicit: true
+
+  - id: opening_hook
+    title: 開頭懸念
+    instruction: |
+      建立引人入勝的開頭 (1-2 段)：
+      - 抓住讀者注意力
+      - 建立場景設定
+      - 與前一章節連結
+      - 設定章節基調
+      - 介紹章節衝突
+    elicit: true
+
+  - id: rising_action
+    title: 上升情節
+    instruction: |
+      發展章節主體：
+      - 逐步建立張力
+      - 發展角色互動
+      - 推進情節線索
+      - 包含感官細節
+      - 平衡對話和敘事
+      - 創造小型衝突
+    elicit: true
+
+  - id: climax_turn
+    title: 高潮/轉折點
+    instruction: |
+      創造章節高潮時刻：
+      - 重大揭露或決定
+      - 衝突對抗
+      - 情感高點
+      - 情節轉折或逆轉
+      - 角色成長時刻
+    elicit: true
+
+  - id: resolution
+    title: 結局/懸念
+    instruction: |
+      有效地結束章節：
+      - 解決立即的衝突
+      - 為下一章節鋪陳
+      - 留下問題或懸念
+      - 情感共鳴
+      - 讓讀者想繼續閱讀的元素
+    elicit: true
+
+  - id: dialogue_review
+    title: 對話檢閱
+    instruction: |
+      檢閱並增強對話：
+      - 角色聲音一致性
+      - 潛台詞和張力
+      - 自然流暢
+      - 動作節拍
+      - 方言/說話模式
+    elicit: true
